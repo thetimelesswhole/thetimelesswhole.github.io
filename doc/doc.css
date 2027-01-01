@@ -77,3 +77,4 @@ sup a{text-decoration:none;padding:.5em .25em}
 .ml ul a{display:block;padding:.35rem 0 .35rem 1rem;text-decoration:none;font-size:.95rem;line-height:1.45}
 @media (min-width:60rem){.trang{margin-right:-4.5rem;width:3.5rem;text-align:right}.hinh:not(.nho){margin-inline:-2.5rem}}
 @media print{.dau,.ke,.binh-luan,.muc{display:none}body{font-size:11pt}}
+@media(max-width:26rem){.dau{padding:.2rem .55rem;gap:.2rem}.dau nav{gap:0}.dau nav a,.dau nav button{padding:0 .4rem}.dau>a{font-size:.78rem}}
