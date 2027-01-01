@@ -160,7 +160,7 @@ def than_trang(slug, pages, alts):
     return '\n'.join(o), muc, ngay
 
 
-NUT_NGHE = '<div class="nghe"><button type="button">Nghe</button><span role="status"></span></div>'
+NUT_NGHE = '<div class="nghe"><button type="button" data-am="am-thanh/%s.m4a">Nghe</button><span role="status"></span></div>'
 DAU = '''<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -175,8 +175,8 @@ DAU = '''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap">
-<link rel="stylesheet" href="doc.css?v=nghe-3">
-<script src="doc.js?v=nghe-3" defer></script>
+<link rel="stylesheet" href="doc.css?v=nghe-4">
+<script src="doc.js?v=nghe-4" defer></script>
 </head>
 <body>
 <a class="bo-qua" href="#noi-dung">Đến nội dung</a>
@@ -204,10 +204,10 @@ def main(src, goc):
         ml.append((slug, muc))
         tep = TEP(slug)
         full = f'{nhan} · {ten}'
-        h = DAU.format(title=e(f'{full} | {SACH}'), desc=e(f'{full}. {phan or SACH}. Tác giả William.'), tep=tep, sach=SACH, loai='article', lop=' co-nghe', nghe=NUT_NGHE)
+        h = DAU.format(title=e(f'{full} | {SACH}'), desc=e(f'{full}. {phan or SACH}. Tác giả William.'), tep=tep, sach=SACH, loai='article', lop=' co-nghe', nghe=NUT_NGHE % tep.removesuffix('.html'))
         h += f'<main id="noi-dung"><article>\n<header class="ten"><p class="phan">{e(phan or SACH)}</p><p class="chuong">{e(nhan)}</p><h1>{e(ten)}</h1>'
         meta = ['William'] + ([f'Bản {ban}'] if ban else []) + ([ngay] if ngay else [])
-        h += f'<p class="ban">{" · ".join(meta)} · <a href="{DR % did}" target="_blank" rel="noopener">Bản PDF</a></p></header>\n'
+        h += f'<p class="ban">{" · ".join(meta)} · <a href="{DR % did}" target="_blank" rel="noopener">Bản PDF</a></p></header>\n<div class="nghe nghe-bai"><button type="button">Nghe</button><span role="status"></span></div>\n'
         if len(muc) > 1:
             h += '<details class="muc"><summary>Trong chương này</summary><ul>' if slug not in ('mo-dau', 'ket-luan') else '<details class="muc"><summary>Trong phần này</summary><ul>'
             h += ''.join(f'<li class="c{c}"><a href="#{d}">{e(t)}</a></li>' for c, d, t in muc) + '</ul></details>\n'
