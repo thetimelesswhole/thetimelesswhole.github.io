@@ -11,7 +11,7 @@ BO_LOP = {'so', 'nhan', 'trang'}
 class _May(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.chong, self.doan, self.mo, self.het = [], [], None, False
+        self.chong, self.doan, self.mo, self.het, self.so = [], [], None, False, -1
 
     def handle_starttag(self, the, tt):
         if the in DON:
@@ -22,11 +22,13 @@ class _May(HTMLParser):
         lop = set((tt.get('class') or '').split())
         self.chong.append((the, lop, tt))
         cha = [t for t, _, _ in self.chong[:-1]]
+        if the in KHOI and 'article' in cha:
+            self.so += 1   # thứ tự khối trên trang, doc.js đếm y như vậy
         if self.mo is None and the in KHOI and 'article' in cha:
             trong = cha[cha.index('article') + 1:]
             if the == 'h1' or not trong or (the == 'p' and trong == ['blockquote']):
                 self.mo = {'the': the, 'lop': lop, 'chu': [], 'nhan': '', 'sau': len(self.chong),
-                           'link': False, 'an': 'hidden' in tt}
+                           'link': False, 'so': self.so, 'tho': [], 'an': 'hidden' in tt}
         if self.mo and the == 'a':
             self.mo['link'] = True
 
@@ -40,8 +42,13 @@ class _May(HTMLParser):
                 break
 
     def handle_data(self, chu):
-        if not self.mo:
+        if not self.mo or any(t == 'button' for t, _, _ in self.chong):
             return
+        truoc = len(self.mo['chu'])
+        self._giu(chu)
+        self.mo['tho'].append((chu, len(self.mo['chu']) > truoc))
+
+    def _giu(self, chu):
         trong = self.chong[self.mo['sau']:]
         if any('nhan' in lop for _, lop, _ in trong):
             self.mo['nhan'] += chu
@@ -69,7 +76,14 @@ class _May(HTMLParser):
             return
         chu = _don(''.join(m['chu']))
         if chu:
-            self.doan.append((m['the'], chu, ' '.join(sorted(m['lop']))))
+            self.doan.append((m['the'], chu, ' '.join(sorted(m['lop'])), m['so'], _tu(m['tho'])))
+
+
+def _tu(tho):
+    """Từng chữ nhìn thấy trên trang, kèm phần được đọc của chữ ấy ('' nếu không đọc)."""
+    day = ''.join(c for c, _ in tho)
+    giu = ''.join(c if g else '\0' * len(c) for c, g in tho)
+    return [(m.group(), giu[m.start():m.end()].replace('\0', '')) for m in re.finditer(r'\S+', day)]
 
 
 def _don(s):
@@ -82,6 +96,11 @@ def _don(s):
 
 def rut(html):
     """[(thẻ, chữ, lớp)] theo thứ tự trên trang."""
+    return [d[:3] for d in rut_chu(html)]
+
+
+def rut_chu(html):
+    """[(thẻ, chữ, lớp, thứ tự khối, [(chữ trên trang, phần được đọc)])]"""
     may = _May()
     may.feed(html)
     return may.doan

@@ -80,16 +80,16 @@ sup a{text-decoration:none;padding:.5em .25em}
 
 /* Nút lớn nằm ngay trong bài, không ghim, không phụ thuộc mã lệnh để hiện ra. */
 .nghe-bai{flex-wrap:wrap;gap:.3rem .9rem;margin:0 0 1.5rem;font:400 .95rem/1.4 "IBM Plex Sans",system-ui,sans-serif}
-.nghe.nghe-bai button{font:600 1.1rem/1.3 "IBM Plex Sans",system-ui,sans-serif;padding:.7rem 1.6rem;display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:9.5rem;border:0;cursor:pointer}
+.nghe.nghe-bai>button{font:600 1.1rem/1.3 "IBM Plex Sans",system-ui,sans-serif;padding:.7rem 1.6rem;display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:9.5rem;border:0;cursor:pointer}
 @media print{.nghe-bai{display:none}}
 /* Nút đọc luôn nằm trên thanh đầu trang, kể cả khi mở thẳng một mục. */
 .dau.co-nghe{flex-wrap:wrap;gap:.5rem}
 .dau.co-nghe>a{margin-right:auto}
 .nghe{display:flex;flex:none;align-items:center}
-.nghe button{-webkit-appearance:none;appearance:none;gap:.5em;padding:.5rem 1rem;border-radius:2rem;background:var(--xanh);color:var(--nen);font-size:.95rem;line-height:1.3;white-space:nowrap;touch-action:manipulation}
-.nghe button::before{content:"";width:0;height:0;border-style:solid;border-width:.43em 0 .43em .7em;border-color:transparent transparent transparent currentColor}
-.nghe button.dang-doc::before{width:.28em;height:.84em;border:solid currentColor;border-width:0 .21em}
-.nghe button:active{opacity:.82}
+.nghe>button{-webkit-appearance:none;appearance:none;gap:.5em;padding:.5rem 1rem;border-radius:2rem;background:var(--xanh);color:var(--nen);font-size:.95rem;line-height:1.3;white-space:nowrap;touch-action:manipulation}
+.nghe>button::before{content:"";width:0;height:0;border-style:solid;border-width:.43em 0 .43em .7em;border-color:transparent transparent transparent currentColor}
+.nghe>button.dang-doc::before{width:.28em;height:.84em;border:solid currentColor;border-width:0 .21em}
+.nghe>button:active{opacity:.82}
 .dau .nghe span:not(:empty){position:absolute;top:100%;left:0;right:0;padding:.4rem .75rem;background:var(--mat);color:var(--chu);text-align:center}
 @media screen and (max-width:44rem){
   html{--cao-dau:4.75rem}
@@ -97,10 +97,29 @@ sup a{text-decoration:none;padding:.5em .25em}
   .dau.co-nghe>a{flex:0 0 100%;font-size:.82rem}
   .dau.co-nghe nav{margin-left:auto;gap:0;max-width:100%;flex-wrap:wrap}
   .dau.co-nghe nav a,.dau.co-nghe nav button{padding:0 .42rem;font-size:.84rem}
-  .nghe button{font-size:.9rem;padding:.5rem .8rem}
+  .nghe>button{font-size:.9rem;padding:.5rem .8rem}
 }
 @media screen and (max-width:22rem){
   .dau.co-nghe{padding-inline:.4rem}
   .dau.co-nghe nav a,.dau.co-nghe nav button{padding:0 .25rem;font-size:.79rem}
-  .nghe button{padding-inline:.6rem;font-size:.85rem}
+  .nghe>button{padding-inline:.6rem;font-size:.85rem}
+}
+
+/* Tốc độ đọc, bóng chạy theo chữ đang đọc. */
+.toc-do{display:inline-flex;align-items:center;flex:none;border:1px solid var(--ke);border-radius:2rem;background:var(--mat);color:var(--xanh);font:600 .95rem/1 "IBM Plex Sans",system-ui,sans-serif}
+.toc-do button{width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:600 1.35rem/1 "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
+.toc-do button:disabled{opacity:.35;cursor:default}
+.toc-do span{min-width:3.1rem;text-align:center;font-variant-numeric:tabular-nums}
+.hang-doc{display:none;align-items:center;gap:.5rem;flex:none}
+.dang-nghe .hang-doc{display:flex}
+.dau .ve-cho{border-radius:2rem;padding:.4rem .9rem;background:var(--mat);border:1px solid var(--ke);white-space:nowrap}
+.dau .ve-cho[hidden]{display:none}
+:root{--bong-chu:#f4c96b;--bong-cau:#fbf0d3}
+@media (prefers-color-scheme:dark){:root{--bong-chu:#8a5f14;--bong-cau:#2b2c22}}
+::highlight(dang-doc-cau){background-color:var(--bong-cau)}
+::highlight(dang-doc-chu){background-color:var(--bong-chu)}
+.dang-doc-doan{background:var(--bong-cau);box-shadow:0 0 0 .35rem var(--bong-cau)}
+@media screen and (max-width:44rem){
+  .dau.dang-nghe>a{display:none}
+  .dang-nghe .hang-doc{order:-1;flex:1 0 100%;justify-content:space-between}
 }
