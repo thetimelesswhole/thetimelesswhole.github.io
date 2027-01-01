@@ -8,7 +8,15 @@ import pymupdf as fitz
 from PIL import Image
 from multiprocessing import Pool
 
-L, R = 56, 539
+# Vùng hình khoanh tay cho những trang ghép nhiều lớp ảnh và chữ (đơn vị điểm trên trang PDF)
+HINH_TAY = {
+    ('02', 11): [(55, 204, 540, 347.5)],
+    ('02', 12): [(55, 236, 540, 547)],
+    ('02', 13): [(57, 167, 537, 463), (55, 470, 540, 584)],
+    ('02', 14): [(57, 184, 213, 324), (219, 184, 375, 324), (381, 184, 537, 324)],
+    ('02', 15): [(57, 180, 293, 399), (301, 180, 537, 399)],
+    ('02', 16): [(57, 181, 293, 398), (301, 181, 537, 398)],
+}
 
 
 def lines_of(page):
@@ -240,6 +248,7 @@ def page_model(doc, pno, slug, outdir, figs):
                     v |= lr
                     grow = True
         regs.append(v + (-4, -4, 4, 4))
+    regs = [fitz.Rect(r) for r in HINH_TAY.get((slug, pno + 1), [])] or regs
     for g in regs:
         g = fitz.Rect(max(g.x0, 40), g.y0, min(g.x1, 560), g.y1)
         txt = []
