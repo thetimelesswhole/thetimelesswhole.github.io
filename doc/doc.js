@@ -13,23 +13,29 @@ document.getElementById('co-chu')?.addEventListener('click', () => {
 // Nghe nội dung bài viết. Dùng chung cho bản tĩnh và bản do Jekyll dựng.
 function themNutNghe(bai) {
   const tieuDe = bai.querySelector('.ten');
-  if (!tieuDe || bai.querySelector('.nghe')) return;
-
-  const thanh = document.createElement('div');
-  thanh.className = 'nghe';
-  const nut = document.createElement('button');
-  nut.type = 'button';
-  nut.textContent = 'Nghe';
-  const bao = document.createElement('span');
-  bao.setAttribute('role', 'status');
-  thanh.append(nut, bao);
-  tieuDe.after(thanh);
-
-  // Giữ chính nút này dưới thanh điều hướng khi người nghe cuộn trang.
   const dau = document.querySelector('.dau');
-  if (dau && window.ResizeObserver) {
+  if (!tieuDe || !dau) return;
+
+  // Nút có sẵn trong HTML. Bổ sung nếu trình duyệt còn giữ trang cũ.
+  let thanh = dau.querySelector('.nghe');
+  if (!thanh) {
+    thanh = document.createElement('div');
+    thanh.className = 'nghe';
+    const phat = document.createElement('button');
+    phat.type = 'button';
+    phat.textContent = 'Nghe';
+    const trangThai = document.createElement('span');
+    trangThai.setAttribute('role', 'status');
+    thanh.append(phat, trangThai);
+    dau.classList.add('co-nghe');
+    dau.insertBefore(thanh, dau.querySelector('nav'));
+  }
+  const nut = thanh.querySelector('button');
+  const bao = thanh.querySelector('span');
+  // Khi nhảy đến một mục, chừa đủ chỗ cho cả thanh điều hướng.
+  if (window.ResizeObserver) {
     new ResizeObserver(() => {
-      thanh.style.top = dau.offsetHeight + 'px';
+      document.documentElement.style.setProperty('--cao-dau', dau.offsetHeight + 'px');
     }).observe(dau);
   }
 
@@ -93,7 +99,6 @@ function themNutNghe(bai) {
   function hien(nhan, loi = '') {
     nut.textContent = nhan;
     nut.classList.toggle('dang-doc', dangDoc);
-    thanh.classList.toggle('giu', nhan !== 'Nghe');
     bao.textContent = loi;
   }
 

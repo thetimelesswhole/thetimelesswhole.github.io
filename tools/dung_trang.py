@@ -160,6 +160,7 @@ def than_trang(slug, pages, alts):
     return '\n'.join(o), muc, ngay
 
 
+NUT_NGHE = '<div class="nghe"><button type="button">Nghe</button><span role="status"></span></div>'
 DAU = '''<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -174,12 +175,13 @@ DAU = '''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap">
-<link rel="stylesheet" href="doc.css">
-<script src="doc.js" defer></script>
+<link rel="stylesheet" href="doc.css?v=nghe-3">
+<script src="doc.js?v=nghe-3" defer></script>
 </head>
 <body>
 <a class="bo-qua" href="#noi-dung">Đến nội dung</a>
-<header class="dau"><a href="/">{sach}</a><nav><a href="index.html">Mục lục</a>
+<header class="dau{lop}"><a href="/">{sach}</a>
+{nghe}<nav><a href="index.html">Mục lục</a>
 <button type="button" id="co-chu" aria-label="Đổi cỡ chữ">A+</button></nav></header>
 '''
 
@@ -202,7 +204,7 @@ def main(src, goc):
         ml.append((slug, muc))
         tep = TEP(slug)
         full = f'{nhan} · {ten}'
-        h = DAU.format(title=e(f'{full} | {SACH}'), desc=e(f'{full}. {phan or SACH}. Tác giả William.'), tep=tep, sach=SACH, loai='article')
+        h = DAU.format(title=e(f'{full} | {SACH}'), desc=e(f'{full}. {phan or SACH}. Tác giả William.'), tep=tep, sach=SACH, loai='article', lop=' co-nghe', nghe=NUT_NGHE)
         h += f'<main id="noi-dung"><article>\n<header class="ten"><p class="phan">{e(phan or SACH)}</p><p class="chuong">{e(nhan)}</p><h1>{e(ten)}</h1>'
         meta = ['William'] + ([f'Bản {ban}'] if ban else []) + ([ngay] if ngay else [])
         h += f'<p class="ban">{" · ".join(meta)} · <a href="{DR % did}" target="_blank" rel="noopener">Bản PDF</a></p></header>\n'
@@ -222,7 +224,7 @@ def main(src, goc):
               f'<div class="ds" aria-live="polite"></div><p><a class="nut" href="{e(link)}" target="_blank" rel="noopener">Viết bình luận</a></p></section>\n</main>\n</body>\n</html>\n')
         open(os.path.join(out, tep), 'w').write(h)
     # mục lục
-    h = DAU.format(title=e('Mục lục | ' + SACH), desc=e('Mục lục 6 phần, 22 chương. Đọc toàn văn trên web.'), tep='', sach=SACH, loai='book')
+    h = DAU.format(title=e('Mục lục | ' + SACH), desc=e('Mục lục 6 phần, 22 chương. Đọc toàn văn trên web.'), tep='', sach=SACH, loai='book', lop='', nghe='')
     h += f'<main id="noi-dung"><header class="ten"><p class="phan">William</p><h1>{SACH}</h1><p class="ban">Mục lục · 6 phần, 22 chương</p></header>\n'
     d = dict(ml)
     for phan, cs in PHAN:
