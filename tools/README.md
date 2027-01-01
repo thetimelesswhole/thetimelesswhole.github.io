@@ -11,3 +11,5 @@ Giao diện sửa ở `doc/doc.css` và `doc/doc.js`. Tên chương, mã tệp D
 Mô tả hình cho người khiếm thị ở `tools/mo_ta_hinh.json`.
 
 Bình luận dùng GitHub Issues. `doc/binh-luan.json` ghép mã chương với số issue, ví dụ `{"01": 5}`. Chương chưa có số thì nút bình luận mở một issue mới.
+
+**Lưu ý:** từ 01.01.2027 các tệp `doc/*.html` được sửa trực tiếp (Bản web chỉnh lý). Chạy lại `tools/dung_trang.py` sẽ ghi đè các chỉnh sửa đó bằng lời văn trong PDF, nên không chạy lại vào thư mục này.

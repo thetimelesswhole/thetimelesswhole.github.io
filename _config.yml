@@ -1,5 +1,2 @@
-# The Jekyll template trang-doc.js keeps the typesetting controls from doc/doc.js.
-# The checked-in sources in doc/ remain intact.
 exclude:
-  - doc/doc.js
   - README.md
