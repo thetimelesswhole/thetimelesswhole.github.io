@@ -1,0 +1,16 @@
+eSpeak NG 1.49.1 • Vietnamese speech fallback
+
+This folder contains the unmodified eSpeak NG JavaScript worker and data
+distributed by the eSpeak NG JavaScript port. The worker runs separately in
+the browser. It receives plain text and returns audio samples.
+
+Copyright (C) 2014–2017 Eitan Isaacson and eSpeak NG contributors.
+Distributed under GNU GPL version 3, without warranty. See COPYING.txt.
+
+Corresponding source code, dictionaries and Emscripten build instructions
+https://github.com/espeak-ng/espeak-ng/tree/1.49.1
+https://github.com/espeak-ng/espeak-ng/tree/1.49.1/emscripten
+https://api.github.com/repos/espeak-ng/espeak-ng/tarball/1.49.1
+
+Original compiled files
+https://github.com/pettarin/espeakng.js-cdn/tree/c023eaca5609b4523613f674d0ee67bd761502f1/js

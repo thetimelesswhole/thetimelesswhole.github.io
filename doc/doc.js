@@ -33,13 +33,11 @@ function themNutNghe(bai) {
     }).observe(dau);
   }
 
-  const may = window.speechSynthesis;
-  if (!may || !window.SpeechSynthesisUtterance) {
-    nut.onclick = () => { bao.textContent = 'Trình duyệt này chưa hỗ trợ đọc thành tiếng.'; };
-    return;
-  }
+  const may = window.SpeechSynthesisUtterance && window.speechSynthesis;
+  const AmThanh = window.AudioContext || window.webkitAudioContext;
+  let am, dongGiong;
   function dsGiongDoc() {
-    try { return may.getVoices(); } catch { return []; }
+    try { return may ? may.getVoices() : []; } catch { return []; }
   }
   dsGiongDoc(); // Một số trình duyệt cần thời gian nạp danh sách giọng.
   let giong, cau, luot, hen;
@@ -99,33 +97,78 @@ function themNutNghe(bai) {
     bao.textContent = loi;
   }
 
-  function dung() {
+  function ngatMay() {
     clearTimeout(hen);
-    dangDoc = false;
     if (luot) {
-      luot = null; // Bỏ qua sự kiện cũ do cancel() gửi tới sau khi nghe tiếp.
+      luot = null; // Bỏ qua sự kiện cũ sau khi ngắt.
       may.cancel();
     }
   }
 
-  function baoLoi(loi) {
+  function dung() {
+    dangDoc = false;
+    ngatMay();
+    dongGiong?.();
+    dongGiong = null;
+    if (am) {
+      am.close().catch(() => {});
+      am = null;
+    }
+  }
+
+  function ketThuc() {
     dung();
-    const thieu = loi === 'voice-unavailable' || loi === 'language-unavailable';
-    hien('Nghe', thieu ? 'Thiết bị chưa có giọng đọc tiếng Việt.' : 'Chưa phát được. Hãy bấm Nghe để thử lại.');
+    viTri = tu = 0;
+    hien('Nghe');
+  }
+
+  function baoLoi() {
+    dung();
+    hien('Nghe', 'Chưa phát được. Hãy bấm Nghe để thử lại.');
+  }
+
+  function dieuKhienAm(phat) {
+    const hienTai = am;
+    (phat ? am.resume() : am.suspend()).catch(() => {
+      if (hienTai === am) baoLoi();
+    });
+  }
+
+  // Giữ nguyên vị trí và nút điều khiển nếu cần chuyển giọng giữa bài.
+  async function doiGiong() {
+    ngatMay();
+    if (!AmThanh || !window.Worker) {
+      dung();
+      hien('Nghe', 'Thiết bị chưa hỗ trợ đọc tiếng Việt.');
+      return;
+    }
+    let hienTai;
+    try {
+      hienTai = am = new AmThanh();
+      dieuKhienAm(true);
+      hien('Tạm dừng', 'Đang tải giọng đọc…');
+      const {docDuPhong} = await import('./giong.js');
+      if (am !== hienTai) return;
+      dongGiong = docDuPhong(am,
+        () => cau[viTri]?.slice(tu),
+        () => { bao.textContent = ''; },
+        () => {
+          tu = 0;
+          if (++viTri === cau.length) ketThuc();
+        },
+        () => { if (am === hienTai) baoLoi(); });
+    } catch {
+      if (!hienTai || am === hienTai) baoLoi();
+    }
   }
 
   function canhGio(ms = 30000) {
     clearTimeout(hen);
-    hen = setTimeout(() => baoLoi('timeout'), ms);
+    hen = setTimeout(doiGiong, ms);
   }
 
   function docCau() {
-    if (viTri >= cau.length) {
-      viTri = tu = 0;
-      dangDoc = false;
-      hien('Nghe');
-      return;
-    }
+    if (viTri >= cau.length) return ketThuc();
     const batDau = tu;
     const u = new SpeechSynthesisUtterance(cau[viTri].slice(batDau));
     luot = u;
@@ -149,13 +192,24 @@ function themNutNghe(bai) {
     u.onerror = e => {
       if (luot !== u) return;
       if (!dangDoc) { luot = null; return; }
-      baoLoi(e.error);
+      if (e.error === 'interrupted' || e.error === 'canceled') {
+        dung();
+        hien('Nghe tiếp');
+      } else {
+        doiGiong();
+      }
     };
     canhGio(10000);
-    try { may.speak(u); } catch { baoLoi(); }
+    try { may.speak(u); } catch { doiGiong(); }
   }
 
   nut.onclick = () => {
+    if (am) {
+      dangDoc = !dangDoc;
+      dieuKhienAm(dangDoc);
+      hien(dangDoc ? 'Tạm dừng' : 'Nghe tiếp');
+      return;
+    }
     if (dangDoc) {
       dangDoc = false;
       clearTimeout(hen);
@@ -167,10 +221,9 @@ function themNutNghe(bai) {
     const dsGiong = dsGiongDoc();
     const tiengViet = dsGiong.filter(v => /^vi(?:[-_]|$)/i.test(v.lang));
     giong = tiengViet.find(v => v.localService) || tiengViet[0];
-    // Danh sách có thể chưa tải xong. Khi trống, để máy chọn theo vi-VN.
-    if (!giong && dsGiong.length && !luot) return baoLoi('language-unavailable');
     if (!cau) cau = noiDung();
     dangDoc = true;
+    if (!may || (!giong && dsGiong.length && !luot)) return doiGiong();
     hien('Tạm dừng');
     if (luot && may.paused && may.speaking) {
       canhGio();
@@ -179,16 +232,12 @@ function themNutNghe(bai) {
     // Một số điện thoại dừng hẳn khi bấm tạm dừng. Đọc lại từ vị trí gần nhất.
     if (luot) { luot = null; may.cancel(); }
     if (may.paused) {
-      try { may.resume(); } catch { return baoLoi(); }
+      try { may.resume(); } catch { return doiGiong(); }
     }
     docCau();
   };
 
-  window.addEventListener('pagehide', () => {
-    dung();
-    viTri = tu = 0;
-    hien('Nghe');
-  });
+  window.addEventListener('pagehide', ketThuc);
 }
 const baiDoc = document.querySelector('#noi-dung article');
 if (baiDoc) themNutNghe(baiDoc);
