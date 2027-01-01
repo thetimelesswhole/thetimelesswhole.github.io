@@ -95,6 +95,13 @@ h1 span { display: block }
 h1 span:last-child { color: #f3d7a1 }
 h1 .eyebrow { letter-spacing: .36em; margin-bottom: 1.35rem; font-size: 1.05rem }
 .author { margin-top: 1.65rem; font-size: 1rem; letter-spacing: .35em; color: #f4f3f0 }
+.author a {
+  display: inline-flex; align-items: center; vertical-align: middle; gap: .45rem;
+  min-height: 44px; margin: -10px 0 -10px .45rem; color: var(--gold);
+  text-transform: none; letter-spacing: normal; font-size: .95rem;
+}
+.author a:hover span { text-decoration: underline }
+.author svg { width: 1.15rem; height: 1.15rem }
 .hero blockquote { margin-top: 1.4rem; font: italic 400 clamp(1.25rem, 1.8vw, 1.68rem)/1.4 var(--display); color: #e4eaf2; text-wrap: balance }
 .actions { flex-wrap: wrap; gap: 1rem; margin-top: 2.2rem }
 .action { display: inline-flex; justify-content: center; min-height: 3.45rem; gap: .7rem; padding: .65rem 1.75rem; border-radius: 3rem; border: 1px solid; font-weight: 500; font-size: 1.05rem }

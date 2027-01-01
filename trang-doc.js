@@ -19,7 +19,7 @@ if (discussion) {
   const status = document.createElement('p');
   status.textContent = 'Đang mở phần bình luận…';
   discussion.replaceChildren(discussion.querySelector('h2'), status);
-  import('/assets/binh-luan.js?v=3').catch(() => {
+  import('/assets/binh-luan.js?v=4').catch(() => {
     status.textContent = 'Chưa mở được phần bình luận. Vui lòng tải lại trang.';
   });
 }

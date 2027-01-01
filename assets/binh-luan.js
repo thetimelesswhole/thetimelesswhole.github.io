@@ -6,7 +6,7 @@ const topic = home || root.hasAttribute('data-index') ? 'chung' : location.pathn
 const url = 'https://thetimelesswhole-binh-luan.chuy-n-gia-l-8807.chatgpt.site/v1/comments?topic=' + encodeURIComponent(topic);
 const css = document.createElement('link');
 css.rel = 'stylesheet';
-css.href = '/assets/binh-luan.css?v=3';
+css.href = '/assets/binh-luan.css?v=4';
 const readyCSS = new Promise(resolve => { css.onload = css.onerror = resolve; });
 document.head.append(css);
 // Avoid shifting section links while the button styles are still loading.
@@ -24,6 +24,20 @@ if (home) root.append(box);
 else root.replaceChildren(root.querySelector('h2'),box);
 // Only fixed UI is HTML. Reader-provided content is always placed in text nodes.
 box.innerHTML = `
+<div class="talk-mail">
+  <a>
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>
+    </svg>
+    <span><strong></strong><span class="talk-address">dinhvibds@gmail.com</span></span>
+  </a>
+  <button type="button">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"/>
+    </svg>
+    <span role="status"></span>
+  </button>
+</div>
 <form>
   <label for="talk-text"></label>
   <div class="talk-reply" hidden><span></span><button type="button" data-cancel></button></div>
@@ -61,8 +75,34 @@ for (const element of document.querySelectorAll('article :is(h2,h3):is([id^="muc
   headings.set(element.id,{element,label});
 }
 let anchor = '';
+const address = $('.talk-address').textContent;
+const mailLink = $('.talk-mail a'), copyMail = $('.talk-mail button');
+const authorLink = document.querySelector('.author a[href^="mailto:"]');
+const chapter = document.querySelector('.ten .chuong')?.textContent.trim();
+const pageURL = document.querySelector('link[rel="canonical"]')?.href || location.origin + location.pathname;
+function updateMail() {
+  // Only include the published page and heading. Keep comment drafts and names out of email.
+  const page = chapter || tr('Học thuyết Cái Toàn Thể Phi Thời Gian','The Timeless Whole');
+  const subject = tr('Trao đổi về ','Discussion of ') + page + (anchor ? ' – ' + headings.get(anchor).label : '');
+  const link = pageURL + (anchor ? '#' + anchor : '');
+  mailLink.href = 'mailto:' + address + '?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent('\r\n\r\n' + link);
+  if (authorLink) authorLink.href = mailLink.href;
+}
+let copyTimer;
+copyMail.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(address);
+    clearTimeout(copyTimer);
+    copyMail.querySelector('span').textContent = tr('Đã chép','Copied');
+    copyTimer = setTimeout(() => { copyMail.querySelector('span').textContent = ''; }, 2200);
+  } catch {
+    window.prompt(tr('Sao chép địa chỉ email của William','Copy William’s email address'),address);
+  }
+};
 function setAnchor(id) {
   anchor = headings.has(id) ? id : '';
+  updateMail();
   context.hidden = !anchor;
   context.querySelector('span').textContent = anchor ? headings.get(anchor).label : '';
   context.querySelector('button').hidden = !!reply;
@@ -123,7 +163,11 @@ function respond(row) {
 }
 $('[data-cancel]').onclick = () => respond(null);
 function labels() {
-  $('label').textContent = home ? tr('Ý kiến về học thuyết','Discuss the theory') : 'Ý kiến của bạn';
+  $('.talk-mail strong').textContent = tr('Gửi email cho tác giả','Email the author');
+  copyMail.title = tr('Sao chép địa chỉ email','Copy email address');
+  copyMail.setAttribute('aria-label',copyMail.title);
+  updateMail();
+  $('label').textContent = tr('Bình luận công khai','Public comment');
   input.placeholder = tr('Chia sẻ suy nghĩ hoặc đặt câu hỏi…','Share a thought or ask a question…');
   name.placeholder = tr('Tên hiển thị (không bắt buộc)','Display name (optional)');
   name.setAttribute('aria-label',name.placeholder);

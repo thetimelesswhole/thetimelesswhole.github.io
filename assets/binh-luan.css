@@ -20,6 +20,26 @@
   padding:.35rem 0; font-weight:600; cursor:pointer; font-size:.95rem
 }
 .reader-talk button:disabled {opacity:.65;cursor:default}
+.talk-mail {
+  display:flex;align-items:center;gap:.35rem;margin:0 0 1rem;
+  padding:.5rem .5rem .5rem .9rem;border:1px solid var(--t-line);
+  border-radius:.8rem;background:var(--t-box);
+}
+.talk-mail a {
+  display:flex;align-items:center;gap:.7rem;flex:1;min-width:0;min-height:44px;
+  color:var(--t-main);line-height:1.45;text-decoration:none;
+}
+.talk-mail a:hover strong,.talk-mail a:focus-visible strong {text-decoration:underline}
+.talk-mail svg {flex:none}
+.talk-mail strong {display:block;font-weight:600}
+.talk-mail .talk-address {display:block;font-size:.9rem;color:var(--t-ink);user-select:all}
+.talk-mail button {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:44px;flex:none;border-radius:.55rem;
+}
+.talk-mail button:hover {background:var(--t-bg)}
+.talk-mail button span {font-size:.75rem}
+@media(max-width:23rem){.talk-mail a svg{display:none}}
 .reader-talk label{display:block;font-weight:600;margin-bottom:.55rem}
 .reader-talk .talk-editor{border:1px solid var(--t-line);background:var(--t-bg);border-radius:.8rem;overflow:hidden}
 .reader-talk .talk-editor:focus-within{border-color:var(--t-main);box-shadow:0 0 0 1px var(--t-main)}
