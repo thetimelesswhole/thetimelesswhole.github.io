@@ -1,0 +1,79 @@
+:root{--nen:#fdfcf8;--chu:#1c2d38;--dam:#132d40;--xanh:#125e5e;--nau:#935029;--mo:#52686f;--ke:#d3dedb;--mat:#eef5f2;--co:1.125rem;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--nen:#10191f;--chu:#dbe3e3;--dam:#f1f4f2;--xanh:#7cc9bd;--nau:#dd9a70;--mo:#9fb1b5;--ke:#2c3b42;--mat:#18262c;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:4.5rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--nen);color:var(--chu);font:var(--co)/1.75 Lora,Georgia,serif;overflow-wrap:break-word}
+a{color:var(--xanh);text-underline-offset:.18em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--nau);outline-offset:3px}
+.bo-qua{position:absolute;left:-999px}.bo-qua:focus{left:1rem;top:1rem;background:var(--nen);padding:.5rem;z-index:9}
+.dau{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.4rem 1.1rem;background:var(--nen);border-bottom:1px solid var(--ke);font:400 .875rem/1.35 "IBM Plex Sans",system-ui,sans-serif}
+.dau a{color:var(--dam);text-decoration:none}
+.dau nav{display:flex;align-items:center;gap:.25rem;flex:none}
+.dau nav a,.dau button{display:flex;align-items:center;min-height:44px;padding:0 .6rem;font:600 .875rem "IBM Plex Sans",system-ui,sans-serif;color:var(--xanh)}
+.dau button{background:none;border:0;cursor:pointer;min-width:44px;justify-content:center}
+main{max-width:42rem;margin:0 auto;padding:1.5rem 1.15rem 4rem}
+.ten{border-bottom:1px solid var(--ke);margin-bottom:1.75rem;padding-bottom:1rem}
+.ten p,.ghi,.phu,.nhan-dong,.nguon,.chu-thich,.video,.dau-muc,.muc,.ke,.tl,.ban,.binh-luan,.bang,.trang,.kinh-ten,small{font-family:"IBM Plex Sans",system-ui,sans-serif}
+.ten .phan{margin:0;color:var(--mo);font-size:.875rem}
+.ten .chuong{margin:1rem 0 0;color:var(--nau);font-weight:600;font-size:1rem}
+.ten .ban{margin:.6rem 0 0;color:var(--mo);font-size:.875rem}
+h1,h2,h3{color:var(--dam);line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(1.75rem,6.5vw,2.4rem);margin:.2rem 0}
+h2{font-size:1.4rem;margin:3rem 0 1rem}
+h3{font-size:1.25rem;margin:2.75rem 0 1rem}
+h4{font-size:1.06rem;color:var(--xanh);margin:2rem 0 .5rem;line-height:1.4}
+.so{color:var(--xanh);font-family:"IBM Plex Sans",system-ui,sans-serif;margin-right:.3rem}
+.nhan{display:block;color:var(--nau);font:600 .85rem/1.5 "IBM Plex Sans",system-ui,sans-serif}
+p{margin:0 0 1.15rem}
+.luan-diem{margin:0 0 1.4rem;padding:.1rem 0 .1rem 1rem;border-left:3px solid var(--nau);color:var(--xanh);font-weight:600}
+.luan-diem p{margin:0}
+.ket{color:var(--xanh);font-weight:600}
+.hoi{color:var(--xanh);font-style:italic}
+.kinh-ten{color:var(--xanh);font-weight:600;font-size:.95rem;margin:1.75rem 0 .25rem}
+.kinh{font-size:.97em;padding-left:1rem;border-left:1px solid var(--ke)}
+.ghi,.phu{color:var(--mo);font-size:.92rem;line-height:1.6}
+.nhan-dong{font-weight:600;color:var(--xanh);font-size:.98rem}
+.dien{border-bottom:1px solid var(--ke);padding-bottom:2.25rem}
+.dau-muc{color:var(--nau);font-weight:600;font-size:.9rem;margin-top:2rem}
+.ky{text-align:right;letter-spacing:.06em}
+.trang{float:right;clear:right;color:var(--mo);font-size:.72rem;line-height:1.75rem;margin:0 0 0 .75rem;user-select:none}
+.hinh{margin:1.6rem 0;clear:both}
+.hinh a{display:block;background:#fff;border-radius:4px;overflow:hidden}
+.hinh img{display:block;width:100%;height:auto}
+.hinh+.ghi,.hinh+.video{margin-top:-.8rem}
+.video a{display:block;background:#132d40;color:#fff;padding:.75rem 1rem;border-radius:4px;text-decoration:none;font-weight:600;font-size:.95rem;line-height:1.4}
+.bang{overflow-x:auto;margin:0 0 1.4rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.4;font-variant-numeric:tabular-nums}
+th{background:#132d40;color:#fff;font-weight:600}
+th,td{padding:.55rem .6rem;text-align:center}
+tbody tr:nth-child(even){background:var(--mat)}
+td{border-bottom:1px solid var(--ke)}
+sup{font:600 .72em/0 "IBM Plex Sans",system-ui,sans-serif}
+sup a{text-decoration:none;padding:.5em .25em}
+.nguon{clear:both;margin:1.75rem 0;padding:.75rem 0;border-top:1px solid var(--ke);font-size:.85rem;line-height:1.55;color:var(--mo)}
+.nguon ul{list-style:none;margin:0;padding:0}.nguon li{margin:.3rem 0}
+.chu-thich{border-top:1px solid var(--ke);margin-top:3rem;font-size:.88rem;line-height:1.55;color:var(--mo)}
+.chu-thich h2{font-size:1.1rem;margin:1.25rem 0 .5rem}.chu-thich ol{padding-left:2rem;margin:0}.chu-thich li{margin:.45rem 0}
+.chu-thich li:target,.tl:target{background:var(--mat)}
+.ve{text-decoration:none;padding:0 .4rem}
+.tl{position:relative;padding:0 0 .8rem 3rem;border-bottom:1px solid var(--ke);font-size:.95rem;line-height:1.55;margin-bottom:.8rem}
+.tl a{text-decoration:none}
+.tl>span{position:absolute;left:0;color:var(--nau);font-weight:600}
+.muc{margin:0 0 2rem;background:var(--mat);border-radius:4px;font-size:.95rem;line-height:1.45}
+.muc summary{cursor:pointer;padding:.75rem 1rem;font-weight:600;color:var(--xanh)}
+.muc ul{list-style:none;margin:0;padding:0 1rem .75rem}.muc a{display:block;padding:.45rem 0;text-decoration:none}.muc .c3{padding-left:1.1rem;font-size:.9rem}
+.ke{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:3rem 0;font-size:.95rem;line-height:1.4}
+.ke a{padding:.8rem 1rem;border:1px solid var(--ke);border-radius:4px;text-decoration:none}
+.ke .sau{grid-column:2;text-align:right}
+.ke small,.ml small{display:block;color:var(--mo);font-size:.82rem}
+.binh-luan{border-top:3px solid var(--xanh);padding-top:.5rem;font-size:.97rem;line-height:1.6}
+.binh-luan h2{font-family:Lora,Georgia,serif;margin:1rem 0 .5rem;font-size:1.3rem}
+.nut{display:inline-block;background:#125e5e;color:#fff;padding:.7rem 1.2rem;border-radius:4px;text-decoration:none;font-weight:600}
+.bl{border-top:1px solid var(--ke);padding:.9rem 0}.bl p{margin:0;white-space:pre-wrap}.bl .ai{color:var(--mo);font-size:.85rem}
+.ml ol,.ml ul{list-style:none;margin:0;padding:0}
+.ml h2{font-size:1.15rem;color:var(--nau);margin:2.5rem 0 .5rem}
+.ml .c{display:block;padding:.6rem 0 .3rem;font-size:1.15rem;font-weight:600;line-height:1.35;text-decoration:none;color:var(--dam)}
+.ml ol>li{border-top:1px solid var(--ke);padding-bottom:.6rem}
+.ml ul a{display:block;padding:.35rem 0 .35rem 1rem;text-decoration:none;font-size:.95rem;line-height:1.45}
+@media (min-width:60rem){.trang{margin-right:-4.5rem;width:3.5rem;text-align:right}.hinh:not(.nho){margin-inline:-2.5rem}}
+@media print{.dau,.ke,.binh-luan,.muc{display:none}body{font-size:11pt}}
