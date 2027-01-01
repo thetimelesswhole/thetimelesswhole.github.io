@@ -78,6 +78,10 @@ sup a{text-decoration:none;padding:.5em .25em}
 @media (min-width:60rem){.trang{margin-right:-4.5rem;width:3.5rem;text-align:right}.hinh:not(.nho){margin-inline:-2.5rem}}
 @media print{.dau,.ke,.binh-luan,.muc{display:none}body{font-size:11pt}}
 
+/* Nút lớn nằm ngay trong bài, không ghim, không phụ thuộc mã lệnh để hiện ra. */
+.nghe-bai{flex-wrap:wrap;gap:.3rem .9rem;margin:0 0 1.5rem;font:400 .95rem/1.4 "IBM Plex Sans",system-ui,sans-serif}
+.nghe.nghe-bai button{font:600 1.1rem/1.3 "IBM Plex Sans",system-ui,sans-serif;padding:.7rem 1.6rem;display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:9.5rem;border:0;cursor:pointer}
+@media print{.nghe-bai{display:none}}
 /* Nút đọc luôn nằm trên thanh đầu trang, kể cả khi mở thẳng một mục. */
 .dau.co-nghe{flex-wrap:wrap;gap:.5rem}
 .dau.co-nghe>a{margin-right:auto}
@@ -86,7 +90,7 @@ sup a{text-decoration:none;padding:.5em .25em}
 .nghe button::before{content:"";width:0;height:0;border-style:solid;border-width:.43em 0 .43em .7em;border-color:transparent transparent transparent currentColor}
 .nghe button.dang-doc::before{width:.28em;height:.84em;border:solid currentColor;border-width:0 .21em}
 .nghe button:active{opacity:.82}
-.nghe span:not(:empty){position:absolute;top:100%;left:0;right:0;padding:.4rem .75rem;background:var(--mat);color:var(--chu);text-align:center}
+.dau .nghe span:not(:empty){position:absolute;top:100%;left:0;right:0;padding:.4rem .75rem;background:var(--mat);color:var(--chu);text-align:center}
 @media screen and (max-width:44rem){
   html{--cao-dau:4.75rem}
   .dau.co-nghe{gap:.2rem .25rem;padding:.35rem .7rem .3rem}

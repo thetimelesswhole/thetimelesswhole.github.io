@@ -13,3 +13,11 @@ Mô tả hình cho người khiếm thị ở `tools/mo_ta_hinh.json`.
 Bình luận dùng GitHub Issues. `doc/binh-luan.json` ghép mã chương với số issue, ví dụ `{"01": 5}`. Chương chưa có số thì nút bình luận mở một issue mới.
 
 **Lưu ý:** từ 01.01.2027 các tệp `doc/*.html` được sửa trực tiếp (Bản web chỉnh lý). Chạy lại `tools/dung_trang.py` sẽ ghi đè các chỉnh sửa đó bằng lời văn trong PDF, nên không chạy lại vào thư mục này.
+
+## Nút Nghe
+
+Mỗi bài có một tệp `doc/am-thanh/<bài>.m4a` thu sẵn bằng [VieNeu-TTS v3 Turbo](https://github.com/pnnbao97/VieNeu-TTS) (Apache 2.0, chạy tại chỗ, không tốn phí), giọng Mai Anh. Tệp `.json` cùng tên ghi vị trí từng đoạn.
+
+**Sau khi sửa chữ trong `doc/*.html`**, chạy `python tools/tao_am_thanh.py`. Chỉ đoạn đổi chữ được đọc lại. Muốn biết bài nào đang lệch với âm thanh: `python tools/tao_am_thanh.py --kiem-tra`.
+
+Cách đọc ký hiệu, công thức, tên viết tắt sửa ở `tools/loi_doc.py`. Đổi giọng: đặt biến môi trường `GIONG`.
