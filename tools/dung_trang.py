@@ -175,8 +175,8 @@ DAU = '''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap">
-<link rel="stylesheet" href="doc.css?v=nghe-4">
-<script src="doc.js?v=nghe-4" defer></script>
+<link rel="stylesheet" href="doc.css?v=nghe-5">
+<script src="doc.js?v=nghe-5" defer></script>
 </head>
 <body>
 <a class="bo-qua" href="#noi-dung">Đến nội dung</a>

@@ -20,4 +20,6 @@ Mỗi bài có một tệp `doc/am-thanh/<bài>.m4a` thu sẵn bằng [VieNeu-TT
 
 **Sau khi sửa chữ trong `doc/*.html`**, chạy `python tools/tao_am_thanh.py`. Chỉ đoạn đổi chữ được đọc lại. Muốn biết bài nào đang lệch với âm thanh: `python tools/tao_am_thanh.py --kiem-tra`.
 
+Tệp `.chu.json` ghi thời điểm từng chữ để bóng chạy theo lời đọc; lệnh trên tự tính lại.
+
 Cách đọc ký hiệu, công thức, tên viết tắt sửa ở `tools/loi_doc.py`. Đổi giọng: đặt biến môi trường `GIONG`.

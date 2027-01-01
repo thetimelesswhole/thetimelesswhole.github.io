@@ -3,6 +3,7 @@
     pip install vieneu==3.9.2        # cần thêm ffmpeg
     python tools/tao_am_thanh.py               # mọi chương có chữ thay đổi
     python tools/tao_am_thanh.py chuong-03     # một chương
+    python tools/tao_am_thanh.py --chu         # chỉ tính lại thời điểm từng chữ
     python tools/tao_am_thanh.py --kiem-tra    # chỉ xem đoạn nào đã lệch với bài
 
 Chỉ đoạn nào đổi chữ mới được đọc lại. Các đoạn còn lại cắt từ tệp đang có.
@@ -11,7 +12,7 @@ import hashlib, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from loi_doc import cach_doc, rut
+from loi_doc import cach_doc, rut, rut_chu
 
 GOC = Path(__file__).resolve().parent.parent
 DOC, AM = GOC / 'doc', GOC / 'doc' / 'am-thanh'
@@ -83,6 +84,29 @@ def lam(ten, may):
     print(f'{ten}: đọc mới {moi}/{len(doan)} đoạn, {n / HZ / 60:.1f} phút', flush=True)
 
 
+def khoi(ten):
+    return rut_chu((DOC / f'{ten}.html').read_text('utf-8'))
+
+
+def lam_chu(ten):
+    """Ghi thời điểm từng chữ, tính từ tệp âm thanh: [[thứ tự khối, [phần trăm giây hoặc -1]]]."""
+    from chu_chay import thoi_diem
+    from sea_g2p import Normalizer
+    chuan, song, ra = Normalizer(), doc_tep(AM / f'{ten}.m4a'), []
+    moc = json.loads((AM / f'{ten}.json').read_text())
+    for (_, chu, _, so, tu), (_, a, b) in zip(khoi(ten), moc, strict=True):
+        t = thoi_diem(tu, chuan.normalize(cach_doc(chu)), song[round(a * HZ):round(b * HZ)], HZ)
+        ra.append([so, [-1 if x is None else round((a + x) * 100) for x in t]])
+    (AM / f'{ten}.chu.json').write_text('[\n' + ',\n'.join(json.dumps(x, separators=(',', ':')) for x in ra) + '\n]\n')
+    print(f'{ten}: {sum(len(t) for _, t in ra)} chữ', flush=True)
+
+
+def lech_chu(ten):
+    ghi = AM / f'{ten}.chu.json'
+    co = [[so, len(t)] for so, t in json.loads(ghi.read_text())] if ghi.exists() else []
+    return co != [[so, len(tu)] for _, _, _, so, tu in khoi(ten)]
+
+
 def lech(ten):
     """Số đoạn trên trang chưa có trong tệp âm thanh, hoặc đã bị bỏ khỏi trang."""
     ghi = AM / f'{ten}.json'
@@ -98,7 +122,10 @@ if __name__ == '__main__':
     if '--kiem-tra' in sys.argv:
         for t in can:
             print(t, lech(t), 'đoạn lệch')
-        sys.exit(bool(can))
+        chu = [t for t in chon if t not in can and lech_chu(t)]
+        for t in chu:
+            print(t, 'lệch bóng chạy theo chữ')
+        sys.exit(bool(can or chu))
     _may = []
 
     def may():
@@ -109,3 +136,6 @@ if __name__ == '__main__':
 
     for t in can:
         lam(t, may)
+    for t in chon:
+        if t in can or lech_chu(t) or '--chu' in sys.argv:
+            lam_chu(t)
