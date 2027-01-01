@@ -60,3 +60,120 @@
 .reader-talk .talk-status{margin-top:0}
 .reader-talk .talk-bar [type=submit]{min-width:8rem;font-size:1rem}
 @media(max-width:23rem){.reader-talk .talk-bar{padding:.45rem .6rem}.reader-talk .talk-counter{font-size:.8125rem}}
+
+/* Use the cover's gold palette or the reader's teal. */
+.talk-launch,.talk-point,.talk-panel {
+  --talk-accent:var(--xanh,var(--accent));
+  --talk-bg:var(--nen,var(--paper));
+  --talk-ink:var(--dam,var(--ink));
+  --talk-tint:var(--mat,var(--inset));
+  --talk-line:var(--ke,var(--line));
+  font: 1rem/1.5 "IBM Plex Sans",system-ui,sans-serif;
+}
+.talk-launch,.talk-point,.talk-panel header button {
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+button.talk-launch {
+  position:fixed;z-index:6;
+  right:calc(clamp(1rem,2.4vw,2rem) + env(safe-area-inset-right,0px));
+  bottom:calc(clamp(1rem,2.4vw,2rem) + env(safe-area-inset-bottom,0px));
+  gap:.55rem;padding:.68rem 1.12rem;
+  min-height:3rem;border:1px solid #ffffff4d;border-radius:99rem;
+  background:var(--talk-accent);color:var(--talk-bg);font-weight:600;
+  box-shadow:0 4px 18px #02172830,0 1px 4px #06122130;
+}
+body:has(.masthead) .talk-launch {
+  background:linear-gradient(112deg,#f9e1b2,#efc781);color:#081829;border-color:#efd296;
+  box-shadow:0 5px 22px #030a1852,0 0 0 3px #07182922;
+}
+.talk-launch[hidden],html:has(dialog[open]) .talk-launch {display:none}
+:is(.talk-launch,.talk-panel header button) svg {width:1.42rem;height:1.42rem}
+.talk-heading {position:relative;padding-inline-end:2.9rem}
+.talk-point {
+  position:absolute;top:-.25rem;right:-.12rem;min-width:44px;min-height:44px;
+  padding:0;border:0;border-radius:50%;color:var(--talk-accent);background:transparent;
+}
+.talk-point svg {
+  width:2.13rem;height:2.13rem;border:1px solid var(--talk-line);
+  border-radius:50%;padding:.42rem;background:var(--talk-tint)
+}
+@media (min-width:52rem) {
+  .talk-heading {padding-inline-end:0}
+  .talk-point {right:auto;left:-3.5rem}
+}
+@media (max-width:30rem) {
+  button.talk-launch {font-size:.9375rem;min-height:2.875rem;padding:.62rem .95rem;gap:.46rem}
+}
+/* Pin the comment button beside Listen when there is no room in the page margin. */
+@media screen and (max-width:67rem) {
+  .dau .talk-launch {
+    position:static;flex:none;min-height:44px;padding:.45rem .85rem;
+    border:1px solid var(--xanh);background:var(--mat);color:var(--xanh);
+    font-size:.92rem;gap:.4rem;box-shadow:none;
+  }
+  .dau .talk-launch svg {width:1.2rem;height:1.2rem}
+  .dau:not(.co-nghe)>a {margin-right:auto}
+}
+@media screen and (max-width:44rem) {
+  .dau:not(.co-nghe) {flex-wrap:wrap;gap:.2rem .25rem;padding:.35rem .7rem .3rem}
+  .dau:not(.co-nghe)>a {flex:0 0 100%;font-size:.82rem}
+  .dau .talk-launch {padding-inline:.65rem;font-size:.88rem}
+}
+@media screen and (max-width:24rem) {
+  .dau .talk-launch {padding-inline:.48rem;gap:.28rem;font-size:.84rem}
+}
+@media screen and (max-width:22rem) {
+  .dau.co-nghe .talk-launch svg {display:none}
+  .dau.co-nghe .talk-launch {font-size:.8rem}
+}
+html.talk-open {overflow:hidden;overscroll-behavior:none}
+dialog.talk-panel {
+  --visible-height:100vh;--visible-height:100dvh;--panel-gap:1.4rem;
+  position:fixed;inset:auto var(--panel-gap) calc(var(--panel-gap) + var(--keyboard,0px)) auto;
+  margin:0;padding:0;width:min(30rem,calc(100% - 2 * var(--panel-gap)));
+  height:min(44rem,calc(var(--visible-height) - 2 * var(--panel-gap)));
+  max-width:100%;max-height:100%;overflow:hidden;
+  border:1px solid var(--talk-line);border-radius:1.25rem;
+  background:var(--talk-bg);color:var(--talk-ink);box-shadow:0 14px 60px #0003;
+}
+dialog.talk-panel[open] {display:flex;flex-direction:column}
+dialog.talk-panel::backdrop {background:rgb(1 12 26 / 42%)}
+.talk-panel header {
+  display:flex;align-items:center;justify-content:space-between;gap:.8rem;
+  flex:none;padding:.65rem 1rem .65rem 1.3rem;border-bottom:1px solid var(--talk-line)
+}
+.talk-panel header h2 {font:600 1.16rem/1.3 "IBM Plex Sans",system-ui,sans-serif;margin:0;color:inherit;letter-spacing:normal}
+.talk-panel header button {
+  padding:0;width:44px;height:44px;flex:none;border:0;border-radius:50%;
+  background:var(--talk-tint);color:var(--talk-ink)
+}
+.talk-scroll {
+  min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;
+  padding:1.15rem 1.3rem max(1rem,env(safe-area-inset-bottom,0px));scroll-padding:1rem;
+}
+.talk-panel .reader-talk{margin:0;max-width:none}
+.talk-panel textarea {min-height:5.8rem}
+.talk-context, .reader-talk .talk-source {
+  font-size:.93rem;line-height:1.45;
+  background:var(--t-box);color:var(--t-main);border-left:3px solid var(--t-main);
+  border-radius:0 .5rem .5rem 0;overflow-wrap:anywhere;
+}
+.talk-context {display:flex;gap:.4rem;align-items:center;justify-content:space-between;padding:.3rem .25rem .3rem .8rem;margin:0 0 .75rem}
+.talk-context span {padding:.25rem 0}
+.reader-talk .talk-context button {font-size:1.4rem;min-width:44px;line-height:1.2}
+.reader-talk .talk-source {display:block;padding:.6rem .85rem;margin:.55rem 0;text-decoration:underline;text-underline-offset:.17rem}
+@media (hover:hover) {
+  .talk-launch:hover {filter:brightness(1.07)}
+  .talk-point:hover svg,.talk-panel header button:hover {background:var(--talk-accent);color:var(--talk-bg)}
+}
+@media(max-width:42rem) {
+  dialog.talk-panel {
+    --panel-gap:0px;width:100%;height:min(43rem,calc(var(--visible-height) - max(1.75rem,env(safe-area-inset-top,0px))));
+    border-bottom:0;border-radius:1.25rem 1.25rem 0 0
+  }
+  .talk-scroll {padding:1rem 1rem max(1rem,env(safe-area-inset-bottom,0px))}
+  .talk-panel header {padding:.55rem .85rem .55rem 1rem}
+  .talk-panel header h2 {font-size:1.1rem}
+}
+@media print {.talk-launch,.talk-point,.talk-panel {display:none!important}.talk-heading{padding:0}}

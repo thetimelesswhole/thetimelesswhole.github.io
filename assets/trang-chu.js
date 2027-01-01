@@ -5,7 +5,7 @@
   const all = selector => [...document.querySelectorAll(selector)];
   const nav = $('#nav');
   const menu = $('#toggle');
-  const dialog = $('dialog');
+  const dialog = $('dialog[aria-labelledby="finder-title"]');
   const input = dialog.querySelector('input');
   const chapters = all('[data-pdf]');
   const navLinks = all('#nav a');
@@ -19,14 +19,22 @@
     for (const image of all('img[src^="/doc/"]')) image.src = new URL(image.getAttribute('src'), origin);
   }
 
+  let menuY = 0;
   function showMenu(open) {
+    if (open) menuY = scrollY;
     root.classList.toggle('menu-open', open);
     menu.setAttribute('aria-expanded', String(open));
     menu.querySelector('use').setAttribute('href', open ? '#close' : '#menu');
   }
   menu.onclick = () => showMenu(!root.classList.contains('menu-open'));
-  document.addEventListener('click', event => {
-    if (root.classList.contains('menu-open') && !menu.contains(event.target)) showMenu(false);
+  nav.addEventListener('click', event => {
+    if (event.target.closest('a')) showMenu(false);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (root.classList.contains('menu-open') && !event.target.closest('.masthead')) showMenu(false);
+  });
+  document.querySelector('.masthead').addEventListener('click', event => {
+    if (!menu.contains(event.target) && !nav.contains(event.target)) showMenu(false);
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && root.classList.contains('menu-open')) {
@@ -38,6 +46,7 @@
     if (!event.target.closest('.masthead')) showMenu(false);
   });
   function trackSection() {
+    if (root.classList.contains('menu-open') && Math.abs(scrollY - menuY) > 12) showMenu(false);
     root.classList.toggle('scrolled', scrollY > 24);
     const bottom = scrollY + innerHeight >= root.scrollHeight - 3;
     const current = bottom ? sections.at(-1) : sections.filter(el => el.getBoundingClientRect().top <= innerHeight * .32).at(-1);

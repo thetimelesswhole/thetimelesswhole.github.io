@@ -1,12 +1,16 @@
+import {addPanel} from './khung-binh-luan.js';
+
 const root = document.getElementById('binh-luan');
 const home = root.hasAttribute('data-home');
-const topic = home ? 'chung' : location.pathname.split('/').pop().replace(/^chuong-|\.html$/g, '');
+const topic = home || root.hasAttribute('data-index') ? 'chung' : location.pathname.split('/').pop().replace(/^chuong-|\.html$/g, '');
 const url = 'https://thetimelesswhole-binh-luan.chuy-n-gia-l-8807.chatgpt.site/v1/comments?topic=' + encodeURIComponent(topic);
 const css = document.createElement('link');
 css.rel = 'stylesheet';
-css.href = '/assets/binh-luan.css';
+css.href = '/assets/binh-luan.css?v=3';
 const readyCSS = new Promise(resolve => { css.onload = css.onerror = resolve; });
 document.head.append(css);
+// Avoid shifting section links while the button styles are still loading.
+await readyCSS;
 const tr = (vi,en) => document.documentElement.lang === 'en' ? en : vi;
 const node = (tag, text, cls) => {
   const el = document.createElement(tag);
@@ -17,17 +21,16 @@ const node = (tag, text, cls) => {
 
 const box = node('div','','reader-talk');
 if (home) root.append(box);
-else {
-  root.replaceChildren(root.querySelector('h2'),box);
-  const shortcut = node('a','Bình luận');
-  shortcut.href = '#binh-luan';
-  document.querySelector('.dau nav')?.prepend(shortcut);
-}
+else root.replaceChildren(root.querySelector('h2'),box);
 // Only fixed UI is HTML. Reader-provided content is always placed in text nodes.
 box.innerHTML = `
 <form>
   <label for="talk-text"></label>
   <div class="talk-reply" hidden><span></span><button type="button" data-cancel></button></div>
+  <div class="talk-context" hidden>
+    <span></span>
+    <button type="button" aria-label="Bỏ mục đang chọn" title="Bình luận chung cho cả chương">×</button>
+  </div>
   <div class="talk-editor">
     <textarea id="talk-text" maxlength="2000" rows="3" required></textarea>
     <input class="talk-name" maxlength="50" autocomplete="off" type="text">
@@ -51,9 +54,29 @@ const notice = $('.talk-status'), message = $('.talk-message'), items = $('.talk
 const more = $('[data-more]'), refresh = $('[data-refresh]'), replyBar = $('.talk-reply');
 let rows = [], reply = null, cursor = null, busy = false, version = 0, attempt;
 const key = 'comment-draft:' + topic;
+const context = $('.talk-context');
+const headings = new Map();
+for (const element of document.querySelectorAll('article :is(h2,h3):is([id^="muc-"],[id^="y-"])')) {
+  const label = element.textContent.trim().replace(/\s+/g,' ');
+  headings.set(element.id,{element,label});
+}
+let anchor = '';
+function setAnchor(id) {
+  anchor = headings.has(id) ? id : '';
+  context.hidden = !anchor;
+  context.querySelector('span').textContent = anchor ? headings.get(anchor).label : '';
+  context.querySelector('button').hidden = !!reply;
+}
+context.querySelector('button').onclick = () => {
+  if (busy) return;
+  setAnchor('');
+  draft();
+  input.focus();
+};
 try {
   input.value = sessionStorage.getItem(key) || '';
   name.value = sessionStorage.getItem('comment-name') || '';
+  if (input.value) setAnchor(sessionStorage.getItem(key + ':anchor'));
 } catch {}
 
 async function call(data, before) {
@@ -82,6 +105,8 @@ function draft() {
   try {
     if (count) sessionStorage.setItem(key,input.value);
     else sessionStorage.removeItem(key);
+    if (count && anchor) sessionStorage.setItem(key + ':anchor',anchor);
+    else sessionStorage.removeItem(key + ':anchor');
     sessionStorage.setItem('comment-name',name.value);
   } catch {}
 }
@@ -91,8 +116,10 @@ function respond(row) {
   reply = row;
   replyBar.hidden = !row;
   replyBar.querySelector('span').textContent = row ? tr('Trả lời ','Replying to ') + row.name : '';
-  input.focus();
-  if (row) box.scrollIntoView({block:'start'});
+  setAnchor(row?.anchor);
+  draft();
+  input.focus({preventScroll:true});
+  if (row) panel.top();
 }
 $('[data-cancel]').onclick = () => respond(null);
 function labels() {
@@ -123,6 +150,18 @@ function draw() {
     entry.append(header);
     if (row.reply) entry.append(node('small',tr('Trả lời ','In reply to ') +
       (names.get(row.reply) || row.parent || tr('bình luận trước','an earlier comment'))));
+    const section = headings.get(row.anchor);
+    if (section) {
+      const link = node('a',section.label,'talk-source');
+      link.href = '#' + section.element.id;
+      link.title = 'Đọc lại ý này';
+      link.onclick = event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        panel.dismiss();
+        if (location.hash === link.hash) section.element.scrollIntoView({block:'start'});
+      };
+      entry.append(link);
+    }
     entry.append(node('p',row.body));
     const answer = node('button',tr('Trả lời','Reply'));
     answer.onclick = () => respond(row);
@@ -200,7 +239,7 @@ $('form').onsubmit = async event => {
   if (!body || busy) return;
   busy = true;
   labels();
-  const data = {action:'post',body,name:name.value.trim(),reply:reply?.id || ''};
+  const data = {action:'post',body,name:name.value.trim(),reply:reply?.id || '',anchor};
   const fingerprint = JSON.stringify(data);
   if (attempt?.fingerprint !== fingerprint) attempt = {id: crypto.randomUUID(),fingerprint};
   try {
@@ -211,6 +250,7 @@ $('form').onsubmit = async event => {
     input.value = '';
     reply = null;
     replyBar.hidden = true;
+    setAnchor('');
     changed();
     message.textContent = tr('Đã đăng bình luận.','Comment posted.');
     message.scrollIntoView({block:'nearest'});
@@ -218,22 +258,46 @@ $('form').onsubmit = async event => {
     message.textContent = errorText(err);
   } finally { busy = false; labels(); }
 };
+let started = false;
+function start() {
+  if (!started) { started = true; load(); }
+}
+const panel = addPanel({
+  root,box,headings,tr,
+  onOpen(section) {
+    if (section && !busy) {
+      reply = null;
+      replyBar.hidden = true;
+      setAnchor(section);
+      message.textContent = '';
+      draft();
+    }
+    start();
+  },
+  onClose() {
+    if (!input.value && !busy) {
+      reply = null;
+      replyBar.hidden = true;
+      setAnchor('');
+    }
+  }
+});
 labels();
 // The form and its styles can arrive after the browser has followed the fragment.
 if (!home && location.hash === '#binh-luan') {
   const loaded = document.readyState === 'complete' ? Promise.resolve() :
     new Promise(resolve => window.addEventListener('load', resolve, {once:true}));
-  Promise.all([readyCSS,loaded]).then(() => {
+  loaded.then(() => {
     if (location.hash === '#binh-luan' && !box.contains(document.activeElement)) {
       root.scrollIntoView({block:'start'});
     }
   });
 }
-if (home) new MutationObserver(() => { labels(); draw(); }).observe(
+if (home) new MutationObserver(() => { labels(); panel.labels(); if (started && !refresh.disabled) draw(); }).observe(
   document.documentElement,{attributes:true,attributeFilter:['lang']});
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(([event]) => {
-    if (event.isIntersecting) { observer.disconnect(); load(); }
+    if (event.isIntersecting) { observer.disconnect(); start(); }
   }, {rootMargin:'500px'});
   observer.observe(box);
-} else load();
+} else start();
