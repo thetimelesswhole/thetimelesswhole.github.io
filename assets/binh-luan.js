@@ -1,4 +1,4 @@
-import {addPanel} from './khung-binh-luan.js';
+import {addPanel} from './khung-binh-luan.js?v=5';
 
 const root = document.getElementById('binh-luan');
 const home = root.hasAttribute('data-home');
@@ -70,19 +70,25 @@ let rows = [], reply = null, cursor = null, busy = false, version = 0, attempt;
 const key = 'comment-draft:' + topic;
 const context = $('.talk-context');
 const headings = new Map();
+function shown(element) {
+  const copy = element?.cloneNode(true);
+  copy?.querySelectorAll('button').forEach(b => b.remove());
+  if (copy?.querySelector('.en')) copy.querySelectorAll(document.documentElement.lang === 'en' ? '.vi' : '.en').forEach(n => n.remove());
+  return copy?.textContent.trim().replace(/\s+/g,' ') || '';
+}
 for (const element of document.querySelectorAll('article :is(h2,h3):is([id^="muc-"],[id^="y-"])')) {
-  const label = element.textContent.trim().replace(/\s+/g,' ');
-  headings.set(element.id,{element,label});
+  // Trang song ngữ có cả hai thứ tiếng trong tiêu đề, chỉ lấy thứ tiếng đang hiện.
+  headings.set(element.id,{element,get label() { return shown(element); }});
 }
 let anchor = '';
 const address = $('.talk-address').textContent;
 const mailLink = $('.talk-mail a'), copyMail = $('.talk-mail button');
 const authorLink = document.querySelector('.author a[href^="mailto:"]');
-const chapter = document.querySelector('.ten .chuong')?.textContent.trim();
+const chapter = () => shown(document.querySelector('.ten .chuong'));
 const pageURL = document.querySelector('link[rel="canonical"]')?.href || location.origin + location.pathname;
 function updateMail() {
   // Only include the published page and heading. Keep comment drafts and names out of email.
-  const page = chapter || tr('Học thuyết Cái Toàn Thể Phi Thời Gian','The Timeless Whole');
+  const page = chapter() || tr('Học thuyết Cái Toàn Thể Phi Thời Gian','The Timeless Whole');
   const subject = tr('Trao đổi về ','Discussion of ') + page + (anchor ? ' – ' + headings.get(anchor).label : '');
   const link = pageURL + (anchor ? '#' + anchor : '');
   mailLink.href = 'mailto:' + address + '?subject=' + encodeURIComponent(subject) +
@@ -307,7 +313,7 @@ function start() {
   if (!started) { started = true; load(); }
 }
 const panel = addPanel({
-  root,box,headings,tr,
+  root,box,headings,tr,shown,
   onOpen(section) {
     if (section && !busy) {
       reply = null;
@@ -337,7 +343,7 @@ if (!home && location.hash === '#binh-luan') {
     }
   });
 }
-if (home) new MutationObserver(() => { labels(); panel.labels(); if (started && !refresh.disabled) draw(); }).observe(
+new MutationObserver(() => { labels(); panel.labels(); if (started && !refresh.disabled) draw(); }).observe(
   document.documentElement,{attributes:true,attributeFilter:['lang']});
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(([event]) => {
