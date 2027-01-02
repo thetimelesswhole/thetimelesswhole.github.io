@@ -21,6 +21,13 @@
   function lastMusic() {
     try { return parseFloat(sessionStorage.getItem(memory)); } catch { return NaN; }
   }
+  // Turning music off lasts for this visit. A new visit opens with music again.
+  const optOut = 'ttw-music-off';
+  const isOff = () => { try { return sessionStorage.getItem(optOut) === '1'; } catch { return false; } };
+  const setOff = off => {
+    try { off ? sessionStorage.setItem(optOut,'1') : sessionStorage.removeItem(optOut); } catch {}
+  };
+  let armed = false, armTimer;
   let currentVoice = () => null;
   let ctx, track, clip, preparing = false, attempt = 0, pending, fadeEnd = 0;
   let refreshHome = () => {};
@@ -51,7 +58,11 @@
     }
     return {buffer, first:start/rate, end:(start+period)/rate};
   }
-  async function loadTrack() {
+  let loading;
+  function loadTrack() {
+    return loading ??= fetchTrack().catch(e => { loading = null; throw e; });
+  }
+  async function fetchTrack() {
     const response = await fetch('/assets/am-vang-vu-tru.mp3');
     if (!response.ok) throw Error('Soundtrack unavailable');
     return blend(await ctx.decodeAudioData(await response.arrayBuffer()));
@@ -85,21 +96,53 @@
     paint();
     return true;
   }
+  function openContext() {
+    if (ctx) return;
+    ctx = new Context();
+    ctx.addEventListener('statechange', () => {
+      if (ctx.state === 'running') { if (armed) begin(); }
+      else if (track) {
+        saveMusic(musicPosition());
+        stopMusic(0,true);
+        armed = !isOff();
+      }
+    });
+  }
+  // Play as the page opens. Where the browser forbids sound before a gesture (iPhone, and
+  // usually a first visit elsewhere), stay armed and start on the first tap, click or key.
+  function autoStart() {
+    if (!Context || isOff() || track || preparing || currentVoice()?.paused === false) return;
+    armed = true;
+    try { openContext(); } catch { armed = false; return; }
+    loadTrack().catch(()=>{});
+    if (ctx.state === 'running') begin();
+    else ctx.resume().catch(()=>{});
+  }
+  // The short wait lets a tap on Listen, or on a sentence, claim the sound first.
+  function begin() {
+    clearTimeout(armTimer);
+    armTimer = setTimeout(() => {
+      if (!armed || document.hidden || pending || currentVoice()?.paused === false) return;
+      startMusic(lastMusic(), true);
+    }, 350);
+  }
+  function disarm() { armed = false; clearTimeout(armTimer); }
+  function firstGesture(event) {
+    if (!armed || track || preparing || event.target.closest?.('.ttw-music')) return;
+    if (ctx.state === 'running') begin();
+    else ctx.resume().catch(()=>{});
+  }
+  for (const type of ['pointerup','touchend','click','keydown']) {
+    addEventListener(type, firstGesture, {capture:true, passive:true});
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && armed) autoStart(); });
   async function startMusic(offset=0, automatic=false) {
     if (!Context || track || preparing) return;
     cancel();
     const id = ++attempt;
     try {
-      if (!ctx) {
-        ctx = new Context();
-        ctx.addEventListener('statechange', () => {
-          if (track && ctx.state !== 'running') {
-            saveMusic(musicPosition());
-            stopMusic(0,true);
-          }
-        });
-      }
-      // On first visit always wait for a tap. Never leave a blocked autoplay in "loading".
+      openContext();
+      // Never leave a blocked autoplay in "loading".
       if (automatic && ctx.state !== 'running') return;
       preparing = true;
       message('');
@@ -122,10 +165,12 @@
       offset = Number.isFinite(offset) && offset > 0 && offset < clip.end ? offset : 0;
       node.start(start,offset);
       track = {node,gain,start,offset};
+      disarm();
       saveMusic(offset);
     } catch {
       if (id === attempt) {
         saveMusic(null);
+        disarm();
         message(tr('Chưa phát được nhạc. Chạm để thử lại.','Could not play music. Tap to retry.'));
       }
     } finally {
@@ -133,6 +178,7 @@
     }
   }
   function narrate(audio) {
+    disarm();
     cancel();
     message('');
     const wasPlaying = !!track;
@@ -161,8 +207,8 @@
     narrate, cancel, waiting:()=>!!pending
   };
   button.addEventListener('click', () => {
-    if (track || preparing) { stopMusic(.38); message(''); }
-    else startMusic(lastMusic());
+    if (track || preparing) { disarm(); setOff(true); stopMusic(.38); message(''); }
+    else { disarm(); setOff(false); startMusic(lastMusic()); }
   });
   button.hidden = !Context;
   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -280,14 +326,13 @@
     window.addEventListener('pageshow', e=>{if(e.persisted){resetVoice(false);paint();}});
   }
   addEventListener('pagehide', () => {
+    disarm();
     cancel();
     currentVoice()?.pause();
     if (track) saveMusic(musicPosition());
     stopMusic(0, true);
   });
-  addEventListener('pageshow', () => {
-    const offset = lastMusic();
-    if (!document.hidden && Number.isFinite(offset) && !track && !preparing) startMusic(offset,true);
-  });
+  document.addEventListener('DOMContentLoaded', autoStart);
+  addEventListener('pageshow', autoStart);
   paint();
 })();
