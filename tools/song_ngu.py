@@ -43,7 +43,27 @@ KHOI = re.compile(r'<(h[1-4]|p|li|td|th)\b([^>]*)>(.*?)</\1>', re.S)
 VE = re.compile(r'\s*<a class="ve".*?</a>\s*$', re.S)
 
 
+TEN_TAT = ('F. Engel', 'G. M. Conley', 'A. N. Prior', 'A. Klotz')   # dấu chấm trong tên người không kết thúc câu
+
+
 def cau(the, ruot):
+    for t in TEN_TAT:
+        ruot = ruot.replace(t, t.replace(' ', '\0'))
+    return [c.replace('\0', ' ') for c in tach(the, ruot)]
+
+
+def khep(ds):
+    """Thẻ <strong>, <em> trải qua nhiều câu thì đóng ở cuối câu này, mở lại ở đầu câu sau."""
+    ra, mo = [], []
+    for c in ds:
+        dau = ''.join(mo)
+        for dong, the in re.findall(r'<(/?)(strong|em)>', c):
+            mo.pop() if dong else mo.append(f'<{the}>')
+        ra.append(dau + c + ''.join(t.replace('<', '</') for t in reversed(mo)))
+    return ra
+
+
+def tach(the, ruot):
     if the in ('li', 'td', 'th') or 'class="ve"' in ruot:
         return [VE.sub('', ruot)]
     ra, dau = [], 0
@@ -94,22 +114,36 @@ def liet_ke(bai):
                 yield re.sub(r'\s+', ' ', html.unescape(c)).strip()
 
 
+THANG = 'January February March April May June July August September October November December'.split()
+
+
+def o_so(m):
+    """Ô bảng chỉ có số: đổi dấu thập phân và ngày tháng sang cách viết tiếng Anh."""
+    the, tt, ruot = m.groups()
+    if co_chu(ruot) or 'class="vi"' in ruot:
+        return m[0]
+    anh = re.sub(r'\b(\d\d)\.(\d\d)\.(\d{4})\b', lambda n: f'{int(n[1])} {THANG[int(n[2]) - 1]} {n[3]}', ruot)
+    if anh == ruot:
+        anh = re.sub(r'\d[\d.,]*\d', lambda n: n[0].translate(str.maketrans('.,', ',.')), ruot)
+    return m[0] if anh == ruot else f'<{the}{tt}><span class="cau chi-so"><span class="vi">{ruot}</span><span class="en" lang="en">{anh}</span></span></{the}>'
+
+
+def doi_so(bai):
+    return re.sub(r'<(td|th)\b([^>]*)>(.*?)</\1>', o_so, bai, flags=re.S)
+
+
 def ghep(bai, dong):
     dong = iter(dong)
 
     def mot(m):
         the, tt, ruot = m.groups()
         ve = VE.search(ruot) if the == 'li' else None
-        ra = []
-        for c in cau(the, ruot):
-            if not co_chu(c):
-                ra.append(c)
-                continue
-            anh = next(dong)
-            ra.append(f'<span class="cau"><span class="vi">{c}</span>'
-                      f'<span class="en" lang="en">{sang_anh(c, anh)}</span></span>')
+        ds = cau(the, ruot)
+        anh = khep([sang_anh(c, next(dong)) if co_chu(c) else '' for c in ds])
+        ra = [f'<span class="cau"><span class="vi">{c}</span><span class="en" lang="en">{a}</span></span>' if co_chu(c) else c
+              for c, a in zip(khep(ds), anh)]
         return f'<{the}{tt}>{" ".join(ra)}{ve[0] if ve else ""}</{the}>'
-    return KHOI.sub(mot, bai)
+    return doi_so(KHOI.sub(mot, bai))
 
 
 def doi(vi, en):
@@ -132,7 +166,7 @@ def lam(ten, dong):
     am = re.search(r'data-am="([^"]*)"', s)[1]
     dau = s[:s.index('<body>')]
     dau = re.sub(r'<script src="doc.js.*?</script>',
-                 '<link rel="stylesheet" href="song-ngu.css?v=1">\n<script src="song-ngu.js?v=1" defer></script>', dau)
+                 '<link rel="stylesheet" href="song-ngu.css?v=2">\n<script src="song-ngu.js?v=2" defer></script>', dau)
     chuong, tua = TEN[ten]
     dau = dau.replace('</title>', f'</title>\n<meta name="title-en" content="{chuong} · {tua} | The Timeless Whole">', 1)
 

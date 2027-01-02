@@ -25,7 +25,42 @@ AM_RIENG = {
     'Thời Khi': 'tʰˈɜi kʰˈi', 'Gút Võng': 'ɡˈut vˈɒŋ', 'Satipaṭṭhāna Sutta': 'sˌʌtɪpətˈɑːnə sˈʊtə',
     'Hafele': 'hˈAfəli', 'Laetoli': 'lˌItˈQli',
 }
-VIET_LAI = [(r'\bMN (\d+)', r'Majjhima Nikaya \1'), (r'\bIASP\b', 'I.A.S.P.'), (r'±', 'plus or minus'), (r' · ', ', ')]
+VIET_LAI = [(r'\bMN (\d+)', r'Majjhima Nikaya \1'), (r'\bIASP\b', 'I.A.S.P.'), (r'±', 'plus or minus'), (r' · ', ', '),
+            (r'(?<=\d) ?µm/s²', ' micrometres per second squared'), (r'(?<=\d) ?m/s²', ' metres per second squared'),
+            (r'(?<=\d) ?m/s\b', ' metres per second'), (r'(?<=\d) ?km/s\b', ' kilometres per second'), (r'(?<=\d) ?km/h\b', ' kilometres per hour'),
+            (r'(?<=\d) ?°C', ' degrees Celsius'), (r'(?<=\d) ?°', ' degrees'), (r'(?<=\d) ?km\b', ' kilometres'), (r'(?<=\d) ?cm\b', ' centimetres'),
+            (r'(?<=\d) ?mm\b', ' millimetres'), (r'(?<=\d) ?µm\b', ' micrometres'), (r'(?<=\d) ?nm\b', ' nanometres'), (r'(?<=\d) m\b(?!/)', ' metres'),
+            (r'(?<=\d) ?m²/s²', ' metres squared per second squared'), (r'√\(GM/g\*\)', 'the square root of G M over g star'),
+            (r'\b(\d?)GM/\(bc²\)', r'\1 G M over b c squared'), (r'GM/r²', 'G M over r squared'), (r'GM/R²', 'G M over R squared'), (r'\bg\*', 'g star'),
+            (r' ?× ?10⁻¹⁵', ' times 10 to the minus 15'), (r'\b1/125\b', '1 over 125'), (r'\bM87\*', 'M 87 star'),
+            (r'C₂H₆O', 'C 2 H 6 O'), (r'[−–](?=\d)', 'minus '), (r'\b0(\d):(\d\d)\b', r'\1, second \2')]
+# Công thức và số mũ xếp trước các luật trên; câu không có ký hiệu thì lời đọc giữ nguyên.
+MU = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')
+VIET_LAI = [
+    (r'Saṃyutta Nikāya', 'Samyutta Nikaya'), (r'\[(\d+), (\d+)\]', r'\1 and \2'), (r'\[(\d+)\]$', r'\1'),
+    (r'^9A\.(\d) ', r'9 A, \1. '), (r'η\(Ti,Pt\) = \[', 'eta for titanium and platinum equals '), (r'\(systematic\)\]', '(systematic)'),
+    (r'(?<!\d)(?<!\d )µm/s²', 'micrometres per second squared'),
+    (r'π√\(R³/GM\)', 'pi times the square root of R cubed over G M'),
+    (r'√\(1 − v²/c²\)', 'the square root of 1 minus v squared over c squared'),
+    (r'√\[\(1 − a/r\)/\(1 − a/R\)\]', 'the square root of 1 minus a over small r, divided by 1 minus a over big R'),
+    (r'\b1 − v²/c²', '1 minus v squared over c squared'), (r'\b1 − 2GM/\(rc²\)', '1 minus 2 G M over r c squared'),
+    (r'c²\(Δt\)² − \(Δx\)² = 0', 'c squared delta t squared, minus delta x squared, equals 0'),
+    (r'= −GMx/R³', 'equals minus G M x over R cubed'), (r'g = −∇Φ', 'g equals minus the gradient of phi'),
+    (r'Φ\(r\) = −GM\(3R² − r²\)/\(2R³\)', 'phi of r equals minus G M times 3 R squared minus r squared, over 2 R cubed'),
+    (r'Φ = −3GM/\(2R\)', 'phi equals minus 3 G M over 2 R'), (r'Φ = −GM/R', 'phi equals minus G M over R'),
+    (r'\[Φ\(r\) − Φ\(R\)\]/c²', 'phi of small r minus phi of big R, over c squared'),
+    (r'2GMR/D³', '2 G M R over D cubed'), (r'2GM/c²', '2 G M over c squared'), (r'GMm/r²', 'G M m over r squared'), (r'\bm/\(3M\)', 'm over 3 M'),
+    (r'E² = m²c⁴ \+ p²c²', 'E squared equals m squared c to the 4, plus p squared c squared'),
+    (r'E = mc²', 'E equals m c squared'), (r'E/c²', 'E over c squared'),
+    (r'Δf/f ≈ gΔh/c²', 'delta f over f is approximately g delta h over c squared'), (r'gΔh/c²', 'g delta h over c squared'),
+    (r'\(m/s²\)', 'in metres per second squared'), (r'(?<=\d) ?cm⁻¹', ' per centimetre'), (r'(?<=\d) ?ns\b', ' nanoseconds'), (r'(?<=\d) ?µs\b', ' microseconds'),
+    (r'1/\(1 \+ z\)', '1 over 1 plus z'), (r'\(1 \+ z\)', '1 plus z'), (r'\b1 \+ z\b', '1 plus z'), (r'\bz = (?=\d)', 'z equals '),
+    (r'\b4 \+ n\b', '4 plus n'), (r'\b3 \+ N\b', '3 plus N'),
+    (r' ?× ?10⁻(?!¹⁵)([⁰¹²³⁴-⁹]+)', lambda m: ' times 10 to the minus ' + m[1].translate(MU)),
+    (r' ?× ?10([⁰¹²³⁴-⁹]+)', lambda m: ' times 10 to the ' + m[1].translate(MU)), (r'(?<![\w])\+(?=\d)', 'plus '),
+    # ’s ngay trước dấu câu bị tách ra đọc thành chữ S
+    (r'(?<=\w)’s(?=[.,;:!?…”)]|$)', "'s"),
+] + VIET_LAI
 AM_RIENG['Majjhima Nikaya'] = 'mˈʌʤɪmə nɪkˈIə'
 
 
@@ -219,6 +254,17 @@ if __name__ == '__main__':
         g = AM / f'{t}-en.json'
         return not g.exists() or json.loads(g.read_text())['loi'] != dau_an(t)
     can = [t for t in chon if lech(t)]
+    if '--thu' in sys.argv:   # chỉ phiên âm, in những câu có số và ký hiệu để soát
+        _, bang, _, g2p = nap()
+        for t in chon:
+            for _, _, ds in doan_cua(t):
+                for c in ds:
+                    am, _ = phien(loi(c), g2p, bang)
+                    if len(am) > 500:
+                        print('QUÁ DÀI', len(am), loi(c)[:90])
+                    if re.search(r"[^\w\s.,;:?!’“”'()\-]|\d", loi(c)):
+                        print('·', loi(c))
+        sys.exit()
     if '--kiem-tra' in sys.argv:
         print('\n'.join(f'{t}: giọng tiếng Anh lệch với bài' for t in can))
         sys.exit(bool(can))
