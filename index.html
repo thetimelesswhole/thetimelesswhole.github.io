@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="assets/trang-chu.css?v=4">
   <script src="assets/trang-chu.js?v=3" defer></script>
+  <link rel="stylesheet" href="/assets/nhac-nen.css?v=1">
+  <script src="/assets/nhac-nen.js?v=1" defer></script>
   <script type="module" src="/assets/binh-luan.js?v=5"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Book","@id":"https://thetimelesswhole.github.io/#book","name":"Học thuyết Cái Toàn Thể Phi Thời Gian","alternateName":"The Timeless Whole","author":{"@type":"Person","name":"William"},"inLanguage":"vi","url":"https://thetimelesswhole.github.io/","workExample":{"@type":"Book","url":"https://thetimelesswhole.github.io/doc/"}}</script>
 </head>
@@ -114,6 +116,25 @@
           <a class="action secondary" href="/doc/mo-dau.html" data-pdf="https://drive.google.com/file/d/1st5C6ELVePO4B3n4TUUE9KOlyLjgJbWQ/view">
             <svg aria-hidden="true"><use href="#feather"/></svg><span data-en="Preface">Lời mở đầu</span>
           </a>
+        </div>
+        <div class="ttw-sound" hidden>
+          <div class="ttw-buttons">
+            <button type="button" class="ttw-music" aria-pressed="false" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><g class="ttw-notes"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.8" rx="3.1" ry="2.6"/><ellipse cx="18" cy="15.7" rx="3.1" ry="2.6"/></g><g class="ttw-levels"><path d="M4 8v8"/><path d="M9.3 4v16"/><path d="M14.7 7v10"/><path d="M20 9v6"/></g></svg>
+  <span>Bật nhạc</span></button>
+            <button type="button" class="ttw-listen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path class="ttw-play" d="M10 8l6 4-6 4z"/><path class="ttw-pause" d="M10 8.5v7m4-7v7"/></svg>
+              <span>Nghe Lời mở đầu</span>
+            </button>
+          </div>
+          <div class="ttw-transport" hidden>
+            <button type="button" class="ttw-rewind" aria-label="Lùi 10 giây">−10</button>
+            <span class="ttw-time">0:00</span>
+            <input type="range" class="ttw-seek" min="0" max="425.8" value="0" step=".1" aria-label="Tua Lời mở đầu">
+            <span class="ttw-duration">7:06</span>
+            <button type="button" class="ttw-forward" aria-label="Tiến 10 giây">+10</button>
+          </div>
+          <span class="ttw-message" role="status" hidden></span>
         </div>
       </div>
       <a class="explore" href="#cac-chuong">

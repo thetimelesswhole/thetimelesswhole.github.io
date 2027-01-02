@@ -43,7 +43,11 @@ mark.reading{display:inline;background:#113e62!important;color:#fff!important;-w
 @media(max-width:700px){.tracker{margin:2px 0 -3px}.rev{font-size:9px}.bar{row-gap:2px}}
 .ke{display:block;margin:24px 0}.ke a,.binh-luan a{color:#365a74}.ke small{display:block}.binh-luan{margin-bottom:50px}.hinh{margin:16px auto;max-width:540px}.hinh img{width:100%;height:auto}article .pair span.on{background:#edb955!important;color:#172331!important;-webkit-text-fill-color:#172331!important;border-radius:4px;box-shadow:0 0 0 2px #edb955,inset 0 -2px #ae6609!important}
 .pair{scroll-margin-top:110px}.pair>span{min-width:0}.pair.section{font-weight:400}html.talk-open #contents{z-index:9}</style>
-<header><nav><a class="brand" href="/" style="text-decoration:none;color:inherit"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="12"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-38 20 20)"/><circle cx="31" cy="7" r="2" fill="currentColor"/></svg>William</a><div class="modes" role="group"><button data-m="vi" lang="vi">Tiếng Việt</button><button data-m="en" lang="en">English</button><button data-m="bi">Song ngữ</button></div><div class="tools"><button id="menu">☰ &nbsp;Mục lục</button><button id="sm" aria-label="Giảm cỡ chữ">A−</button><button id="lg" aria-label="Tăng cỡ chữ">A+</button></div></nav></header>
+<link rel="stylesheet" href="/assets/nhac-nen.css?v=1">
+  <script src="/assets/nhac-nen.js?v=1" defer></script>
+<header><nav><a class="brand" href="/" style="text-decoration:none;color:inherit"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="12"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-38 20 20)"/><circle cx="31" cy="7" r="2" fill="currentColor"/></svg>William</a><button type="button" class="ttw-music" aria-pressed="false" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><g class="ttw-notes"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.8" rx="3.1" ry="2.6"/><ellipse cx="18" cy="15.7" rx="3.1" ry="2.6"/></g><g class="ttw-levels"><path d="M4 8v8"/><path d="M9.3 4v16"/><path d="M14.7 7v10"/><path d="M20 9v6"/></g></svg>
+  <span>Bật nhạc</span></button><div class="modes" role="group"><button data-m="vi" lang="vi">Tiếng Việt</button><button data-m="en" lang="en">English</button><button data-m="bi">Song ngữ</button></div><div class="tools"><button id="menu">☰ &nbsp;Mục lục</button><button id="sm" aria-label="Giảm cỡ chữ">A−</button><button id="lg" aria-label="Tăng cỡ chữ">A+</button></div></nav></header>
 <div class="hero" id="title" role="button" tabindex="0"><div class="wrap ten"><div class="tag chuong">Lời mở đầu &nbsp; / &nbsp; Preface</div><h1>Cái Toàn Thể Phi Thời Gian</h1><div class="sub" lang="en">The Timeless Whole</div><div class="by">WILLIAM</div></div></div>
 <main id="noi-dung"><div class="hint">Chạm vào một câu để nghe từ đó. · Tap a sentence to listen.</div><div class="labels"><div class="label">Tiếng Việt</div><div class="label">English</div></div><article></article><noscript><span class="trang" id="trang-1" title="Trang 1 của bản PDF">tr. 1</span>
 <p>Trong cái thâm sâu nhất của Cái Toàn Thể, không có cái gì là của cá thể. Sự biểu hiện của mỗi cá thể chỉ là sự thể hiện phản ứng bởi cưỡng bức của Cái Toàn Thể. Và khi hiểu được Cái Toàn Thể, thì mọi khái niệm về cá thể chỉ còn là cái tương đối.</p>
@@ -146,7 +150,8 @@ function tick(t,force=false){
 }
 function loop(){tick(audio.currentTime);if(!audio.paused)raf=requestAnimationFrame(loop)}
 function render(){let p=audio.paused;id('icon').setAttribute('d',p?'M6 3L21 12 6 21Z':'M5 4H10V20H5ZM14 4H19V20H14Z');id('play').setAttribute('aria-label',p?(eng?'Play':'Nghe'):(eng?'Pause':'Tạm dừng'))}
-function play(){id('msg').textContent='';setRate(0);audio.play().catch(e=>{if(e.name!=='AbortError')id('msg').textContent=eng?'Press Play to try again.':'Chạm Nghe để thử lại hoặc đổi giọng đọc.'})}
+document.addEventListener('DOMContentLoaded',()=>window.ttwMusic?.connect(()=>audio))
+function play(){id('msg').textContent='';setRate(0);(window.ttwMusic?.narrate(audio)??audio.play()).catch(e=>{if(e.name!=='AbortError')id('msg').textContent=eng?'Press Play to try again.':'Chạm Nghe để thử lại hoặc đổi giọng đọc.'})}
 function go(t,run){follow=true;audio.currentTime=t;tick(t);track(true);if(run)play();else render();remember()}
 function remember(){save('pos',audio.ended?0:audio.currentTime);save('lang',lang)}
 for(const a of Object.values(audios)){
@@ -166,7 +171,7 @@ data.forEach((a,i)=>{
  row.onclick=()=>go(stamp(i),true);row.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();row.click()}}
  if(!i||a.h){let b=document.createElement('button');b.dataset.index=i;b.textContent=i?a.vi:'Lời mở đầu';let s=document.createElement('small');s.textContent=i?a.en:'Preface';b.append(s);b.onclick=()=>{dialog.close();go(stamp(i),!audio.paused)};dialog.append(b)}
 })
-id('play').onclick=()=>{if(!audio.paused){audio.pause();render();return}if(audio.ended)go(0,true);else{track(true);play()}}
+id('play').onclick=()=>{if(window.ttwMusic?.cancel())return;if(!audio.paused){audio.pause();render();return}if(audio.ended)go(0,true);else{track(true);play()}}
 id('menu').onclick=()=>dialog.showModal();id('close').onclick=()=>dialog.close()
 id('seek').oninput=e=>go(+e.target.value,false)
 id('prev').onclick=()=>go(stamp(Math.max(0,current-1)),!audio.paused)
@@ -232,8 +237,8 @@ function localize(){
  init();render();track(follow)
 }
 function change(m,l){
- const run=!audio.paused,i=Math.max(current,0),swap=lang!==l
- if(swap)audio.pause()
+ const run=!audio.paused||!!window.ttwMusic?.waiting(),i=Math.max(current,0),swap=lang!==l
+ if(swap){window.ttwMusic?.cancel();audio.pause()}
  mode=m;lang=l;eng=mode==='en'||(mode==='bi'&&preferred==='en')
  audio=audios[lang];save('view',mode);save('lang',lang)
  localize()
