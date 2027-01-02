@@ -25,6 +25,13 @@ AM_RIENG = {
     'Thời Khi': 'tʰˈɜi kʰˈi', 'Gút Võng': 'ɡˈut vˈɒŋ', 'Satipaṭṭhāna Sutta': 'sˌʌtɪpətˈɑːnə sˈʊtə',
     'Hafele': 'hˈAfəli', 'Laetoli': 'lˌItˈQli',
 }
+def phut(m):
+    """Mốc trong phim, 01:40 đọc là 1 minute 40."""
+    p, g = int(m[1]), int(m[2])
+    dai = lambda n, t: f'{n} {t}' + ('s' if n != 1 else '')
+    return ' '.join(([dai(p, 'minute')] if p else []) + ([dai(g, 'second')] if g else []))
+
+
 VIET_LAI = [(r'\bMN (\d+)', r'Majjhima Nikaya \1'), (r'\bIASP\b', 'I.A.S.P.'), (r'±', 'plus or minus'), (r' · ', ', '),
             (r'(?<=\d) ?µm/s²', ' micrometres per second squared'), (r'(?<=\d) ?m/s²', ' metres per second squared'),
             (r'(?<=\d) ?m/s\b', ' metres per second'), (r'(?<=\d) ?km/s\b', ' kilometres per second'), (r'(?<=\d) ?km/h\b', ' kilometres per hour'),
@@ -33,7 +40,7 @@ VIET_LAI = [(r'\bMN (\d+)', r'Majjhima Nikaya \1'), (r'\bIASP\b', 'I.A.S.P.'), (
             (r'(?<=\d) ?m²/s²', ' metres squared per second squared'), (r'√\(GM/g\*\)', 'the square root of G M over g star'),
             (r'\b(\d?)GM/\(bc²\)', r'\1 G M over b c squared'), (r'GM/r²', 'G M over r squared'), (r'GM/R²', 'G M over R squared'), (r'\bg\*', 'g star'),
             (r' ?× ?10⁻¹⁵', ' times 10 to the minus 15'), (r'\b1/125\b', '1 over 125'), (r'\bM87\*', 'M 87 star'),
-            (r'C₂H₆O', 'C 2 H 6 O'), (r'[−–](?=\d)', 'minus '), (r'\b0(\d):(\d\d)\b', r'\1, second \2')]
+            (r'C₂H₆O', 'C 2 H 6 O'), (r'[−–](?=\d)', 'minus '), (r'\bminute 0(\d):(\d\d)\b', r'minute \1, second \2'), (r'\b0(\d):(\d\d)\b', phut)]
 # Công thức và số mũ xếp trước các luật trên; câu không có ký hiệu thì lời đọc giữ nguyên.
 MU = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')
 VIET_LAI = [
