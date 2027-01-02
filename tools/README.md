@@ -29,3 +29,11 @@ Cách đọc ký hiệu, công thức, tên viết tắt sửa ở `tools/loi_do
 `tools/song_ngu.py` ghép bản dịch vào một chương và đổi trang sang giao diện Tiếng Việt / English / Song ngữ (`doc/song-ngu.js`, `doc/song-ngu.css`). Cách dùng ở đầu tệp. Sau khi ghép, chữ tiếng Anh sửa thẳng trong `doc/*.html`, ở các thẻ `class="en"`.
 
 **Sau khi sửa chữ tiếng Anh**, chạy `python tools/tieng_anh.py`: giọng [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0, chạy tại chỗ, không tốn phí), giọng `bm_george`. Xem trang nào lệch: `--kiem-tra`. Lời mở đầu có trang và tệp âm thanh riêng (`mo-dau-en.mp3`), hai công cụ này không đụng tới.
+
+## Toàn văn cho Google và AI
+
+`toan-van.html`, `toan-van.txt`, `full-text.html`, `full-text.txt` và `/en/*.html` được GitHub Pages (Jekyll) tự dựng từ `doc/*.html` mỗi lần đẩy lên main. Sửa chữ trong `doc/*.html` như thường, đừng sửa chữ ở các tệp này.
+
+- Cách tách tiếng Việt, tiếng Anh: `_includes/mot-tieng.html`, dựa vào thẻ `class="vi"` và `class="en"`.
+- Thêm một chương mới thì toàn văn tự có; cần thêm `doc/<bài>-en.htm`, dòng trong `doc/index-en.htm`, `llms.txt`, `sitemap.xml`.
+- Chữ trong `doc/` không được chứa hai dấu ngoặc nhọn liền nhau hoặc dấu ngoặc nhọn kèm `%`, vì Jekyll sẽ hiểu là lệnh.

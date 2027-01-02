@@ -1,0 +1,34 @@
+---
+layout: may-doc
+title: "Full text | The Timeless Whole | William"
+mo_ta: "Complete English text of The Timeless Whole by William on one page: Preface, 22 chapters, Conclusion and appendices."
+tieng: en
+doi_vi: /toan-van.html
+doi_en: /full-text.html
+---
+{%- assign tieng = "en" -%}
+{%- assign bai_dau = site.static_files | where: 'path', '/doc/mo-dau.html' -%}
+{%- assign bai_giua = site.static_files | where_exp: 'f', "f.path contains '/doc/chuong-'" | where: 'extname', '.html' | sort: 'path' -%}
+{%- assign bai_cuoi = site.static_files | where: 'path', '/doc/ket-luan.html' -%}
+{%- assign ds = bai_dau | concat: bai_giua | concat: bai_cuoi -%}
+<h1>The Timeless Whole: full text</h1>
+<p>Author: William. This page holds the complete English translation, taken automatically from the <a href="/doc/">chapter pages</a>. The Vietnamese text is the original: <a href="/toan-van.html">toàn văn</a>. Plain text: <a href="/full-text.txt">full-text.txt</a>.</p>
+{%- capture muc -%}{%- endcapture -%}
+{%- capture than_sach -%}
+{%- for f in ds -%}
+{%- assign tep = f.path | remove_first: '/' -%}
+{%- assign ten = f.basename -%}
+{%- capture trang -%}{% include_relative {{ tep }} %}{%- endcapture -%}
+{%- include mot-tieng.html -%}
+{%- capture id1 -%}id="{{ ten }}-{%- endcapture -%}
+{%- capture id2 -%}href="#{{ ten }}-{%- endcapture -%}
+{%- assign chu = chu | replace: 'id="', id1 | replace: 'href="#', id2 -%}
+{%- assign dau_de = chu | split: '</h1>' | first | split: '<h1' | last | prepend: '<h1' | strip_html | strip -%}
+{%- if chu contains '<p class="chuong">' -%}{%- assign so = chu | split: '<p class="chuong">' -%}{%- assign so = so[1] | split: '</p>' | first | strip_html | strip | append: ' · ' -%}{%- else -%}{%- assign so = '' -%}{%- endif -%}
+{%- capture muc %}{{ muc }}
+<li><a href="#{{ ten }}">{{ so }}{{ dau_de }}</a></li>{% endcapture -%}
+<article id="{{ ten }}">{{ chu }}</article>
+{% endfor -%}
+{%- endcapture -%}
+<nav><h2>Contents</h2><ul>{{ muc }}</ul></nav>
+{{ than_sach }}

@@ -1,0 +1,64 @@
+{%- comment -%}
+Tách một ngôn ngữ từ một trang song ngữ trong doc/. Vào: trang (HTML), tieng (vi | en). Ra: biến chu.
+Bản Anh: bỏ từ thẻ "vi" tới thẻ "en" kế tiếp.
+Bản Việt: bỏ từ thẻ "en" tới mốc gần nhất: câu kế tiếp, thẻ đóng khối, chú dẫn, liên kết quay về.
+{%- endcomment -%}
+{%- assign than = trang | split: '<article' -%}
+{%- assign than = than[1] | split: '</article>' | first -%}
+{%- assign dau = than | split: '>' | first | append: '>' -%}
+{%- assign than = than | remove_first: dau | replace: '<span class="en">', '<span class="en" lang="en">' -%}
+{%- capture chu -%}
+{%- if tieng == 'en' and trang contains 'const data=[{"vi": "' -%}
+  {%- comment -%} Lời mở đầu: bản Anh nằm trong mảng data của trang. {%- endcomment -%}
+  {%- assign manh = trang | split: 'const data=[{"vi": "' | last | split: '"}],rows=' | first | split: '{"vi": "' -%}
+  {%- for m in manh -%}
+    {%- assign s = m | split: '", "en": "' -%}
+    {%- assign s = s[1] | split: '", "v": ' | first -%}
+    {%- if forloop.first %}<h1>Preface · The Timeless Whole</h1>
+    {%- elsif m contains '"h": true' %}<h2>{{ s }}</h2>
+    {%- else %}<p>{{ s }}</p>
+    {%- endif -%}
+  {%- endfor -%}
+{%- elsif tieng == 'en' -%}
+  {%- assign than = than | replace: '<div class="vi" lang="vi">', '<span class="vi">' | replace: '<div class="en" lang="en">', '<span class="en" lang="en">' -%}
+  {%- assign manh = than | split: '<span class="vi">' -%}
+  {%- for m in manh -%}
+    {%- if forloop.first -%}{{ m }}{%- else -%}
+    {%- assign dau = m | split: '<span class="en" lang="en">' | first | append: '<span class="en" lang="en">' -%}
+    {{ m | remove_first: dau }}
+    {%- endif -%}
+  {%- endfor -%}
+{%- else -%}
+  {%- capture than2 -%}
+  {%- assign manh = than | split: '<div class="en" lang="en">' -%}
+  {%- for m in manh -%}
+    {%- if forloop.first -%}{{ m }}{%- else -%}
+    {%- assign s = m | split: '</div>' | first | append: '</div>' -%}
+    {{ m | remove_first: s }}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- endcapture -%}
+  {%- assign moc = '<span class="cau|</p>|</li>|</td>|</th>|</h1>|</h2>|</h3>|</h4>|</small>|</blockquote>|</figcaption>|</div>|<small|<br|<a class="ve"' | split: '|' -%}
+  {%- assign manh = than2 | split: '<span class="en" lang="en">' -%}
+  {%- for m in manh -%}
+    {%- if forloop.first -%}{{ m }}{%- else -%}
+    {%- assign s = m | split: '</span>' | first -%}
+    {%- if s contains '<' -%}
+      {%- assign s = m -%}
+      {%- for k in moc -%}{%- assign s = s | split: k | first -%}{%- endfor -%}
+      {%- assign s = s | rstrip -%}
+      </span>{{ m | remove_first: s }}
+    {%- else -%}
+      {%- assign s = s | append: '</span>' -%}
+      {{ m | remove_first: s }}
+    {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- endcapture -%}
+{%- unless chu contains '<h1' -%}{%- assign chu = chu | prepend: '<h1>Lời mở đầu · Cái Toàn Thể Phi Thời Gian</h1>' -%}{%- endunless -%}
+{%- if tieng == 'en' -%}{%- assign goc = '/en/' -%}{%- else -%}{%- assign goc = '/doc/' -%}{%- endif -%}
+{%- assign p1 = 'href="' | append: goc | append: 'chuong-' -%}
+{%- assign p2 = 'href="' | append: goc | append: 'mo-dau' -%}
+{%- assign p3 = 'href="' | append: goc | append: 'ket-luan' -%}
+{%- assign chu = chu | replace: 'href="chuong-', p1 | replace: 'href="mo-dau', p2 | replace: 'href="ket-luan', p3 | replace: 'href="index.html', 'href="/doc/index.html' | replace: 'href="hinh/', 'href="/doc/hinh/' | replace: 'src="hinh/', 'src="/doc/hinh/' -%}
