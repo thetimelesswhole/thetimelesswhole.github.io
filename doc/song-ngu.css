@@ -42,7 +42,7 @@ h2,h3{color:var(--nau);font-weight:400}h2{font-size:1.3em;border-top:1px solid v
 .so{color:inherit}
 .luan-diem{color:var(--nau);font-weight:400;font-style:italic}
 .hoi{color:var(--xanh)}
-[data-mode] .trang{display:none}[data-mode=vi] .trang{display:block;float:none;height:0;line-height:1rem;text-align:right;transform:translateY(-1rem)}
+[data-mode] .trang{display:block;float:none;height:0;visibility:hidden;line-height:1rem;text-align:right;transform:translateY(-1rem)}[data-mode=vi] .trang{visibility:visible}
 article .cau{cursor:pointer;border-radius:10px;scroll-margin-top:110px}
 .cau.dang{background:#f9eacb;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 body:not([data-mode=bi]) .cau.dang{border-radius:4px;box-shadow:0 0 0 .16em #f9eacb}
@@ -103,3 +103,4 @@ body .dau button.talk-launch{position:static;min-height:40px;padding:.3rem .8rem
 }
 @media(max-width:430px){body .dau button.talk-launch span{display:none}#may-doc select,#mono{font-size:13px}}
 @media print{#may-doc,.dau{display:none}}
+[data-mode="bi"] .chi-so .en{display:none}
