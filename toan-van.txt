@@ -1,0 +1,33 @@
+---
+layout: null
+---
+{%- assign tieng = "vi" -%}
+{%- assign bai_dau = site.static_files | where: 'path', '/doc/mo-dau.html' -%}
+{%- assign bai_giua = site.static_files | where_exp: 'f', "f.path contains '/doc/chuong-'" | where: 'extname', '.html' | sort: 'path' -%}
+{%- assign bai_cuoi = site.static_files | where: 'path', '/doc/ket-luan.html' -%}
+{%- assign ds = bai_dau | concat: bai_giua | concat: bai_cuoi -%}
+Học thuyết Cái Toàn Thể Phi Thời Gian: toàn văn
+Tác giả: William
+https://thetimelesswhole.github.io/
+{%- for f in ds -%}
+{%- assign tep = f.path | remove_first: '/' -%}
+{%- assign ten = f.basename -%}
+{%- capture trang -%}{% include_relative {{ tep }} %}{%- endcapture -%}
+{%- include mot-tieng.html -%}
+
+{%- assign chu = chu | replace: '</span><span class="nhan">', ' ' | replace: '<li', '- <li' | replace: '</p>', "</p>
+" | replace: '</td>', ' | </td>' | replace: '</th>', ' | </th>' | replace: '</h1>', "</h1>
+" | replace: '</figure>', "</figure>
+" | replace: '<figcaption', "
+<figcaption" | replace: '<small', "
+<small" | replace: '</tr>', "</tr>
+" | replace: '<h2', "
+## <h2" | replace: '<h3', "
+### <h3" | replace: '<h4', "
+#### <h4" %}
+
+========================================
+https://thetimelesswhole.github.io/doc/{{ ten }}.html
+
+{{ chu | strip_html | replace: '&amp;', '&' | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&quot;', '"' | replace: '&nbsp;', ' ' | replace: '↩', '' }}
+{% endfor %}

@@ -1,0 +1,34 @@
+---
+layout: may-doc
+title: "Toàn văn | Học thuyết Cái Toàn Thể Phi Thời Gian | William"
+mo_ta: "Toàn văn tiếng Việt Học thuyết Cái Toàn Thể Phi Thời Gian của William trên một trang: Lời mở đầu, 22 chương, Kết luận và phụ lục."
+tieng: vi
+doi_vi: /toan-van.html
+doi_en: /full-text.html
+---
+{%- assign tieng = "vi" -%}
+{%- assign bai_dau = site.static_files | where: 'path', '/doc/mo-dau.html' -%}
+{%- assign bai_giua = site.static_files | where_exp: 'f', "f.path contains '/doc/chuong-'" | where: 'extname', '.html' | sort: 'path' -%}
+{%- assign bai_cuoi = site.static_files | where: 'path', '/doc/ket-luan.html' -%}
+{%- assign ds = bai_dau | concat: bai_giua | concat: bai_cuoi -%}
+<h1>Học thuyết Cái Toàn Thể Phi Thời Gian: toàn văn</h1>
+<p>Tác giả: William. Trang này chứa trọn bản tiếng Việt, lấy tự động từ <a href="/doc/">bản đọc từng chương</a>. Bản chữ thuần: <a href="/toan-van.txt">toan-van.txt</a>. English: <a href="/full-text.html">full text</a>.</p>
+{%- capture muc -%}{%- endcapture -%}
+{%- capture than_sach -%}
+{%- for f in ds -%}
+{%- assign tep = f.path | remove_first: '/' -%}
+{%- assign ten = f.basename -%}
+{%- capture trang -%}{% include_relative {{ tep }} %}{%- endcapture -%}
+{%- include mot-tieng.html -%}
+{%- capture id1 -%}id="{{ ten }}-{%- endcapture -%}
+{%- capture id2 -%}href="#{{ ten }}-{%- endcapture -%}
+{%- assign chu = chu | replace: 'id="', id1 | replace: 'href="#', id2 -%}
+{%- assign dau_de = chu | split: '</h1>' | first | split: '<h1' | last | prepend: '<h1' | strip_html | strip -%}
+{%- if chu contains '<p class="chuong">' -%}{%- assign so = chu | split: '<p class="chuong">' -%}{%- assign so = so[1] | split: '</p>' | first | strip_html | strip | append: ' · ' -%}{%- else -%}{%- assign so = '' -%}{%- endif -%}
+{%- capture muc %}{{ muc }}
+<li><a href="#{{ ten }}">{{ so }}{{ dau_de }}</a></li>{% endcapture -%}
+<article id="{{ ten }}">{{ chu }}</article>
+{% endfor -%}
+{%- endcapture -%}
+<nav><h2>Mục lục</h2><ul>{{ muc }}</ul></nav>
+{{ than_sach }}
