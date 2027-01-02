@@ -47,7 +47,7 @@ VIET_LAI = [
     (r'Saṃyutta Nikāya', 'Samyutta Nikaya'), (r'\[(\d+), (\d+)\]', r'\1 and \2'), (r'(?<=[.!?”] )\[(\d+a?)\](?= |$)', r'\1.'), (r'¹⁵N', 'N 15'), (r'¹⁴N', 'N 14'),
     (r'\bkT ln 2\b', 'k T times the natural logarithm of 2'), (r'(?<=\d) K\b', ' kelvin'),
     (r'^9A\.(\d) ', r'9 A, \1. '), (r'η\(Ti,Pt\) = \[', 'eta for titanium and platinum equals '), (r'\(systematic\)\]', '(systematic)'),
-    (r'(?<!\d)(?<!\d )µm/s²', 'micrometres per second squared'),
+    (r'\bOne µm\b', 'One micrometre'), (r'(?<!\d)(?<!\d )µm/s²', 'micrometres per second squared'),
     (r'π√\(R³/GM\)', 'pi times the square root of R cubed over G M'),
     (r'√\(1 − v²/c²\)', 'the square root of 1 minus v squared over c squared'),
     (r'√\[\(1 − a/r\)/\(1 − a/R\)\]', 'the square root of 1 minus a over small r, divided by 1 minus a over big R'),
