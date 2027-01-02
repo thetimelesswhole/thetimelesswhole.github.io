@@ -23,3 +23,9 @@ Mỗi bài có một tệp `doc/am-thanh/<bài>.m4a` thu sẵn bằng [VieNeu-TT
 Tệp `.chu.json` ghi thời điểm từng chữ để bóng chạy theo lời đọc; lệnh trên tự tính lại.
 
 Cách đọc ký hiệu, công thức, tên viết tắt sửa ở `tools/loi_doc.py`. Đổi giọng: đặt biến môi trường `GIONG`.
+
+## Tiếng Anh và Song ngữ
+
+`tools/song_ngu.py` ghép bản dịch vào một chương và đổi trang sang giao diện Tiếng Việt / English / Song ngữ (`doc/song-ngu.js`, `doc/song-ngu.css`). Cách dùng ở đầu tệp. Sau khi ghép, chữ tiếng Anh sửa thẳng trong `doc/*.html`, ở các thẻ `class="en"`.
+
+**Sau khi sửa chữ tiếng Anh**, chạy `python tools/tieng_anh.py`: giọng [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0, chạy tại chỗ, không tốn phí), giọng `bm_george`. Xem trang nào lệch: `--kiem-tra`. Lời mở đầu có trang và tệp âm thanh riêng (`mo-dau-en.mp3`), hai công cụ này không đụng tới.

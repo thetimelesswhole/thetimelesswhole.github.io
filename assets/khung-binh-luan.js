@@ -4,7 +4,7 @@ const bubble = `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 2
   <path d="M21.5 11.25c0 5.1-4.1 9-9.5 9-1.6 0-3.1-.3-4.4-.9L2 21l1.7-5.1a8.5 8.5 0 0 1-1.2-4.65c0-5.05 4.2-9 9.5-9s9.5 3.95 9.5 9Z"/>
   <path d="M8 9.5h8M8 13.5h5"/></svg>`;
 
-export function addPanel({root,box,headings,tr,onOpen,onClose}) {
+export function addPanel({root,box,headings,tr,shown,onOpen,onClose}) {
   const launcher = document.createElement('button');
   launcher.type = 'button';
   launcher.className = 'talk-launch';
@@ -25,8 +25,7 @@ export function addPanel({root,box,headings,tr,onOpen,onClose}) {
     <div class="talk-scroll"></div>`;
   const close = panel.querySelector('button');
   const scroller = panel.querySelector('.talk-scroll');
-  const title = document.querySelector('.ten .chuong')?.textContent.trim() ||
-    document.querySelector('article h1')?.textContent.trim();
+  const title = () => shown(document.querySelector('.ten .chuong')) || shown(document.querySelector('article h1'));
   const viewport = window.visualViewport;
   const modal = typeof panel.showModal === 'function';
   let source, savedY;
@@ -37,7 +36,7 @@ export function addPanel({root,box,headings,tr,onOpen,onClose}) {
 
   function labels() {
     launcher.querySelector('span').textContent = tr('Bình luận','Comment');
-    panel.querySelector('h2').textContent = title ? 'Bình luận · ' + title :
+    panel.querySelector('h2').textContent = title() ? tr('Bình luận · ','Comments · ') + title() :
       tr('Bình luận về học thuyết','Discuss the theory');
     close.setAttribute('aria-label',tr('Đóng bình luận','Close comments'));
   }
@@ -102,7 +101,8 @@ export function addPanel({root,box,headings,tr,onOpen,onClose}) {
     button.onclick = () => open(button,section);
   }
   trigger(launcher);
-  for (const [id,{element,label}] of headings) {
+  for (const [id,section] of headings) {
+    const {element,label} = section;
     const point = document.createElement('button');
     point.className = 'talk-point';
     point.type = 'button';

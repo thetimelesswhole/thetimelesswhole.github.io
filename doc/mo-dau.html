@@ -224,7 +224,7 @@ function localize(){
  links[0].textContent=tr('Mục lục sách','Book contents')
  links[1].textContent=tr('PDF tiếng Việt','Vietnamese PDF')
  $('.ke small').textContent=tr('Tiếp theo','Next')
- $('.ke a').lastChild.nodeValue=tr('Chương 1 · Từ cơ thể con người đến vũ trụ','Chapter 1 · From the Human Body to the Universe (Vietnamese)')
+ $('.ke a').lastChild.nodeValue=tr('Chương 1 · Từ cơ thể con người đến vũ trụ','Chapter 1 · From the Human Body to the Universe')
  $('#binh-luan h2').textContent=tr('Bình luận và góp ý','Comments and feedback')
  const labels={sm:['Giảm cỡ chữ','Smaller text'],lg:['Tăng cỡ chữ','Larger text'],seek:['Tua bản đọc','Seek'],lang:['Giọng đọc','Narration'],prev:['Câu trước','Previous sentence'],next:['Câu sau','Next sentence'],minus:['Đọc chậm hơn','Slower'],plus:['Đọc nhanh hơn','Faster'],close:['Đóng','Close']}
  for(const [k,v] of Object.entries(labels))id(k).setAttribute('aria-label',tr(...v))
@@ -256,7 +256,7 @@ if(get('lang',lang)!==lang){
 localize();setSize(0);audio.currentTime=t;tick(t,t>0);remember()
 const target=rows.findIndex(r=>r.id&&'#'+r.id===location.hash)
 if(target>0)go(stamp(target),false)
-import('/assets/binh-luan.js?v=4').catch(()=>{})
+import('/assets/binh-luan.js?v=5').catch(()=>{})
 }
 start().catch(e=>{id('msg').textContent=document.documentElement.lang==='en'?'Unable to load the text. Please reload.':'Không thể tải bản đọc. Vui lòng tải lại trang.';console.error(e)})
 

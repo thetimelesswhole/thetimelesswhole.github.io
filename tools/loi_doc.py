@@ -42,8 +42,8 @@ class _May(HTMLParser):
                 break
 
     def handle_data(self, chu):
-        if not self.mo or any(t == 'button' for t, _, _ in self.chong):
-            return
+        if not self.mo or any(t == 'button' or 'en' in lop for t, lop, _ in self.chong):
+            return   # lớp en: bản dịch tiếng Anh, xem tools/tieng_anh.py
         truoc = len(self.mo['chu'])
         self._giu(chu)
         self.mo['tho'].append((chu, len(self.mo['chu']) > truoc))
