@@ -104,3 +104,6 @@ body .dau button.talk-launch{position:static;min-height:40px;padding:.3rem .8rem
 @media(max-width:430px){body .dau button.talk-launch span{display:none}#may-doc select,#mono{font-size:13px}}
 @media print{#may-doc,.dau{display:none}}
 [data-mode="bi"] .chi-so .en{display:none}
+/* Ô của bảng: hai thứ tiếng xếp chồng, chữ sáng trên đầu bảng sẫm màu */
+[data-mode=bi] :is(th,td) .cau{display:block;border:0;padding:0;margin:0}[data-mode=bi] :is(th,td) .cau::before{display:none}
+[data-mode=bi] :is(th,td) .cau>*{display:block}[data-mode=bi] th .cau>.en{color:#d3dde7;font-weight:400}
