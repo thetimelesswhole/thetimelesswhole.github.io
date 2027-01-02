@@ -43,23 +43,23 @@ KHOI = re.compile(r'<(h[1-4]|p|li|td|th)\b([^>]*)>(.*?)</\1>', re.S)
 VE = re.compile(r'\s*<a class="ve".*?</a>\s*$', re.S)
 
 
-TEN_TAT = ('F. Engel', 'G. M. Conley', 'A. N. Prior', 'A. Klotz')   # dấu chấm trong tên người không kết thúc câu
+TEN_TAT = ('F. Engel', 'G. M. Conley', 'A. N. Prior', 'A. Klotz', 'E. L. Hahn')   # dấu chấm trong tên người không kết thúc câu
 
 
 def cau(the, ruot):
     for t in TEN_TAT:
         ruot = ruot.replace(t, t.replace(' ', '\0'))
-    return [c.replace('\0', ' ') for c in tach(the, ruot)]
+    return khep([c.replace('\0', ' ') for c in tach(the, ruot)], 'a')
 
 
-def khep(ds):
-    """Thẻ <strong>, <em> trải qua nhiều câu thì đóng ở cuối câu này, mở lại ở đầu câu sau."""
+def khep(ds, loai='strong|em'):
+    """Thẻ <strong>, <em>, <a> trải qua nhiều câu thì đóng ở cuối câu này, mở lại ở đầu câu sau."""
     ra, mo = [], []
     for c in ds:
         dau = ''.join(mo)
-        for dong, the in re.findall(r'<(/?)(strong|em)>', c):
-            mo.pop() if dong else mo.append(f'<{the}>')
-        ra.append(dau + c + ''.join(t.replace('<', '</') for t in reversed(mo)))
+        for the in re.findall(rf'</?(?:{loai})\b[^>]*>', c):
+            mo.pop() if the[1] == '/' else mo.append(the)
+        ra.append(dau + c + ''.join(re.sub(r'<(\w+).*', r'</\1>', t) for t in reversed(mo)))
     return ra
 
 
