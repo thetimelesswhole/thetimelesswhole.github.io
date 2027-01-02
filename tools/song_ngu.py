@@ -46,7 +46,13 @@ VE = re.compile(r'\s*<a class="ve".*?</a>\s*$', re.S)
 TEN_TAT = ('F. Engel', 'G. M. Conley', 'A. N. Prior', 'A. Klotz', 'E. L. Hahn')   # dấu chấm trong tên người không kết thúc câu
 
 
-def cau(the, ruot):
+NGUYEN = re.compile(r'class="(?:tl|phu|kinh-ten|nhan-dong)"')   # dòng tài liệu tham khảo: cả đoạn là một câu
+
+
+def cau(the, ruot, tt=''):
+    if NGUYEN.search(tt):
+        return [ruot]
+    ruot = re.sub(r'(<strong>\d+\.) ', r'\1\0', ruot)
     for t in TEN_TAT:
         ruot = ruot.replace(t, t.replace(' ', '\0'))
     return khep([c.replace('\0', ' ') for c in tach(the, ruot)], 'a')
@@ -106,7 +112,7 @@ def bai_cua(s):
 
 def liet_ke(bai):
     for m in KHOI.finditer(bai):
-        for c in cau(m[1], m[3]):
+        for c in cau(m[1], m[3], m[2]):
             if co_chu(c):
                 c = re.sub(r'<span class="so">.*?</span>\s*', '', c)
                 c = re.sub(r'<sup><a href="#ct-(\w+)".*?</sup>', r'^\1', c)
@@ -138,7 +144,7 @@ def ghep(bai, dong):
     def mot(m):
         the, tt, ruot = m.groups()
         ve = VE.search(ruot) if the == 'li' else None
-        ds = cau(the, ruot)
+        ds = cau(the, ruot, tt)
         anh = khep([sang_anh(c, next(dong)) if co_chu(c) else '' for c in ds])
         ra = [f'<span class="cau"><span class="vi">{c}</span><span class="en" lang="en">{a}</span></span>' if co_chu(c) else c
               for c, a in zip(khep(ds), anh)]
