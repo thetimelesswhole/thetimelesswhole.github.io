@@ -59,6 +59,12 @@ VIET_LAI = [
     (r'\b4 \+ n\b', '4 plus n'), (r'\b3 \+ N\b', '3 plus N'),
     (r' ?× ?10⁻(?!¹⁵)([⁰¹²³⁴-⁹]+)', lambda m: ' times 10 to the minus ' + m[1].translate(MU)),
     (r' ?× ?10([⁰¹²³⁴-⁹]+)', lambda m: ' times 10 to the ' + m[1].translate(MU)), (r'(?<![\w])\+(?=\d)', 'plus '),
+    (r'(?<=(?:in|of|th) )\[(\d+)\]', r'source \1'), (r'zero at infinity, is −GM/R', 'zero at infinity, is minus G M over R'),
+    (r'1/\(√2 nσ\)', '1 over the square root of 2 times n sigma'), (r'λ = ', 'lambda equals '), (r'\bR ln 2\b', 'R times the natural logarithm of 2'),
+    (r'ΔS = ', 'delta S equals '), (r'ν₀', 'nu zero'), (r'2A \|cos\(φ/2\)\|', '2 A times the absolute value of the cosine of phi over 2'),
+    (r'x = A sin θ and y = A sin\(θ \+ φ\)', 'x equal A sine theta, and let y equal A sine of theta plus phi'), (r'\b([FG])/1 plus z', r'\1 over 1 plus z'),
+    (r'= A/q\b', 'equals A over q'), (r'\bA/q\b', 'A over q'), (r'\b1/q\b', '1 over q'), (r'\bF/G\b', 'F over G'), (r'\b1/A\b', '1 over A'),
+    (r'\bA × h\b', 'big A times h'), (r'\bΔh\b', 'delta h'), (r'\bE3/E2\b', 'E3 over E2'), (r'\bR/2\b', 'R over 2'),
     # ’s ngay trước dấu câu bị tách ra đọc thành chữ S
     (r'(?<=\w)’s(?=[.,;:!?…”)]|$)', "'s"),
 ] + VIET_LAI
@@ -90,8 +96,8 @@ class _May(HTMLParser):
     def handle_data(self, chu):
         if not any('en' in l for _, l in self.chong) or not self.khoi or not self.khoi[-1][2]:
             return
-        if any(t == 'li' for t, _ in self.chong):
-            return
+        if any(t == 'li' for t, _ in self.chong) or not any(t in ('h1', 'h2', 'h3', 'h4', 'p') for t, _ in self.chong):
+            return   # ô của bảng nằm ngoài các khối, trang không đọc
         self.khoi[-1][2][-1].append((chu, any(t == 'sup' for t, _ in self.chong)))
 
 
