@@ -37,7 +37,8 @@ VIET_LAI = [(r'\bMN (\d+)', r'Majjhima Nikaya \1'), (r'\bIASP\b', 'I.A.S.P.'), (
 # Công thức và số mũ xếp trước các luật trên; câu không có ký hiệu thì lời đọc giữ nguyên.
 MU = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')
 VIET_LAI = [
-    (r'Saṃyutta Nikāya', 'Samyutta Nikaya'), (r'\[(\d+), (\d+)\]', r'\1 and \2'), (r'\[(\d+)\]$', r'\1'),
+    (r'Saṃyutta Nikāya', 'Samyutta Nikaya'), (r'\[(\d+), (\d+)\]', r'\1 and \2'), (r'(?<=[.!?”] )\[(\d+a?)\](?= |$)', r'\1.'), (r'¹⁵N', 'N 15'), (r'¹⁴N', 'N 14'),
+    (r'\bkT ln 2\b', 'k T times the natural logarithm of 2'), (r'(?<=\d) K\b', ' kelvin'),
     (r'^9A\.(\d) ', r'9 A, \1. '), (r'η\(Ti,Pt\) = \[', 'eta for titanium and platinum equals '), (r'\(systematic\)\]', '(systematic)'),
     (r'(?<!\d)(?<!\d )µm/s²', 'micrometres per second squared'),
     (r'π√\(R³/GM\)', 'pi times the square root of R cubed over G M'),
