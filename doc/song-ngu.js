@@ -151,7 +151,7 @@ function play() {
   id('msg').textContent = '';
   if (audio.error) { const t = audio.currentTime; audio.load(); audio.currentTime = t; }
   setRate();
-  audio.play().catch(e => { if (e.name !== 'AbortError') id('msg').textContent = tr('Bấm Nghe để thử lại.', 'Press Play to try again.'); });
+  (window.ttwMusic?.narrate(audio) ?? audio.play()).catch(e => { if (e.name !== 'AbortError') id('msg').textContent = tr('Bấm Nghe để thử lại.', 'Press Play to try again.'); });
 }
 function go(t, run) { audio.currentTime = t; tick(t); track(true); if (run) play(); }
 function remember() { save('doc-' + trang, audio.ended ? 0 : current < 0 ? tu : current); }
@@ -175,8 +175,8 @@ function localize() {
   duration(); setRate(); render(); track(follow);
 }
 async function change(m, l) {
-  const run = audio && !audio.paused, doiTieng = l !== lang || !audio, i = current < 0 ? tu : current, lan = ++cho;
-  if (doiTieng) { audio?.pause(); paint(null); }
+  const run = audio && !audio.paused || !!window.ttwMusic?.waiting(), doiTieng = l !== lang || !audio, i = current < 0 ? tu : current, lan = ++cho;
+  if (doiTieng) { window.ttwMusic?.cancel(); audio?.pause(); paint(null); }
   mode = m; lang = l;
   audio = nap(l);
   save('preface-view', mode); save('preface-lang', lang);
@@ -193,7 +193,7 @@ async function change(m, l) {
 
 for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => change(b.dataset.m, b.dataset.m === 'bi' ? lang : b.dataset.m);
 id('lang').onchange = e => change('bi', e.target.value);
-id('play').onclick = () => { if (!audio.paused) audio.pause(); else { if (audio.ended) audio.currentTime = 0; track(true); play(); } };
+id('play').onclick = () => { if (window.ttwMusic?.cancel()) return; if (!audio.paused) audio.pause(); else { if (audio.ended) audio.currentTime = 0; track(true); play(); } };
 id('seek').oninput = e => go(+e.target.value, false);
 const buoc = d => { const ds = coTieng(), i = ds[Math.max(0, Math.min(ds.length - 1, ds.indexOf(current) + d))]; if (i !== undefined) go(batDau(i), false); };
 id('prev').onclick = () => buoc(-1);
@@ -242,6 +242,8 @@ addEventListener('pagehide', remember);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { cancelAnimationFrame(raf); loop(); } });
 new ResizeObserver(([d]) => html.style.setProperty('--cao-dau', d.target.offsetHeight + 'px')).observe($('.dau'));
 
+// Nhạc nền nhỏ dần trước khi giọng đọc bắt đầu.
+document.addEventListener('DOMContentLoaded', () => window.ttwMusic?.connect(() => audio));
 setSize();
 change(mode, lang);
 import('/assets/binh-luan.js?v=5').catch(() => {});

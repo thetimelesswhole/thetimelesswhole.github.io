@@ -11,7 +11,9 @@
   const message = text => {
     if (status) { status.textContent = text; status.hidden = !text && !!home; }
   };
-  const memory = 'ttw-music-position-v1';
+  // A chapter names its own piece and loop length (tools/tao_nhac.py). Other pages share Cosmic Echoes.
+  const piece = button.dataset.nhac, loopLength = +button.dataset.vong;
+  const memory = 'ttw-music-position-v1' + (piece || '');
   const saveMusic = t => {
     try {
       if (t == null) sessionStorage.removeItem(memory);
@@ -36,7 +38,7 @@
     button.setAttribute('aria-pressed', String(on));
     button.querySelector('span').textContent = preparing ? tr('Đang tải…','Loading…')
       : on ? tr('Tắt nhạc','Stop music') : tr('Bật nhạc','Play music');
-    button.title = tr('Âm vang vũ trụ','Cosmic Echoes');
+    button.title = piece ? tr('Nhạc của chương này','Music for this chapter') : tr('Âm vang vũ trụ','Cosmic Echoes');
     refreshHome();
   }
 
@@ -63,9 +65,11 @@
     return loading ??= fetchTrack().catch(e => { loading = null; throw e; });
   }
   async function fetchTrack() {
-    const response = await fetch('/assets/am-vang-vu-tru.mp3');
+    const response = await fetch(piece || '/assets/am-vang-vu-tru.mp3');
     if (!response.ok) throw Error('Soundtrack unavailable');
-    return blend(await ctx.decodeAudioData(await response.arrayBuffer()));
+    const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+    if (!piece) return blend(buffer);
+    return {buffer, first:.5, end:Math.min(.5 + loopLength, buffer.duration)};
   }
   function musicPosition() {
     const t = track.offset + Math.max(0, ctx.currentTime - track.start);
