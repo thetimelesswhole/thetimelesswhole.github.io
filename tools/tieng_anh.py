@@ -96,7 +96,7 @@ class _May(HTMLParser):
     def handle_data(self, chu):
         if not any('en' in l for _, l in self.chong) or not self.khoi or not self.khoi[-1][2]:
             return
-        if any(t == 'li' for t, _ in self.chong) or not any(t in ('h1', 'h2', 'h3', 'h4', 'p') for t, _ in self.chong):
+        if not any(t == 'article' for t, _ in self.chong) or any(t == 'li' for t, _ in self.chong) or not any(t in ('h1', 'h2', 'h3', 'h4', 'p') for t, _ in self.chong):
             return   # ô của bảng nằm ngoài các khối, trang không đọc
         self.khoi[-1][2][-1].append((chu, any(t == 'sup' for t, _ in self.chong)))
 
