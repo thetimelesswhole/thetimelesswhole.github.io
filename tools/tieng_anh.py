@@ -122,6 +122,8 @@ def doan_cua(ten):
             day = ''.join(x for x, _ in c)
             giu = ''.join('\0' * len(x) if s else x for x, s in c)
             ds.append([(m.group(), giu[m.start():m.end()].replace('\0', '')) for m in re.finditer(r'\S+', day)])
+            if len(ds[-1]) > 1 and re.fullmatch(r'\[\d+a?\]', ds[-1][-1][0]) and re.search(r'[.!?][”’)]*$', ds[-1][-2][0]):
+                ds[-1][-1] = (ds[-1][-1][0], '')   # số chú thích sau dấu chấm, như tiếng Việt: không đọc
         ra.append((so, the, ds))
     return ra
 
